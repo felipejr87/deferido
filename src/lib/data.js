@@ -183,7 +183,7 @@ export async function salvarPropostaReal({ propostaId, cliente, linhas, subtotal
 // NOT NULL — propostas hoje só guardam cliente_nome/doc/email/telefone como
 // texto solto, então isso é o que garante ter um cliente real antes de gerar
 // o processo.
-async function acharOuCriarCliente(proposta) {
+export async function acharOuCriarCliente(proposta) {
   if (proposta.cliente_id) return { ok: true, id: proposta.cliente_id };
 
   if (proposta.cliente_doc) {
@@ -379,5 +379,43 @@ export async function buscarCobrancasReais() {
       vencimento: c.vencimento,
       status: c.status,
     })),
+  };
+}
+
+export async function buscarPropostaCompleta(id) {
+  if (!supabaseConectado) return { ok: false, motivo: "Supabase não conectado nesta sessão." };
+  const { data, error } = await supabase
+    .from("propostas")
+    .select("id, numero, cliente_nome, cliente_doc, criado_em, validade, total, forma_pagamento, parcelas, proposta_itens(descricao, quantidade, valor_unit, valor_total), leads(regime_tributario, faturamento_medio, empregados_clt, nfs_mes)")
+    .eq("id", id)
+    .single();
+  if (error) return { ok: false, motivo: motivoAmigavel(error) };
+  return { ok: true, dados: data };
+}
+
+const CONFIRMAR = "a confirmar";
+
+// Dados reais do escritório pro rodapé da proposta em PDF (Kanban
+// comercial). CNPJ/endereço/telefone/e-mail ainda não têm tela de edição
+// real no app — ficam "a confirmar" até existir uma (mesmo texto do
+// protótipo, não escondido/inventado).
+export async function buscarEscritorioReal() {
+  const vazio = { nome: "Open Legaliza", razaoSocial: "Open Legaliza Corporate Services LTDA", cnpj: CONFIRMAR, telefone: CONFIRMAR, email: CONFIRMAR, endereco: CONFIRMAR, logoUrl: null };
+  if (!supabaseConectado) return { ok: false, dados: vazio };
+  const { data, error } = await supabase.from("escritorios").select("nome, razao_social, cnpj, telefone, email, endereco, logo_url").eq("id", ESCRITORIO_ID).single();
+  if (error || !data) return { ok: false, dados: vazio };
+  const end = data.endereco;
+  const enderecoTexto = end && typeof end === "object" ? [end.logradouro, end.numero, end.bairro, end.municipio && `${end.municipio}/${end.uf || ""}`].filter(Boolean).join(", ") : null;
+  return {
+    ok: true,
+    dados: {
+      nome: data.nome || "Open Legaliza",
+      razaoSocial: data.razao_social || vazio.razaoSocial,
+      cnpj: data.cnpj || CONFIRMAR,
+      telefone: data.telefone || CONFIRMAR,
+      email: data.email || CONFIRMAR,
+      endereco: enderecoTexto || CONFIRMAR,
+      logoUrl: data.logo_url || null,
+    },
   };
 }

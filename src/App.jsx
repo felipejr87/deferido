@@ -10,6 +10,7 @@ import Clientes from "./pages/Clientes.jsx";
 import Financeiro from "./pages/Financeiro.jsx";
 import Configuracoes from "./pages/Configuracoes.jsx";
 import EscritorioConfig from "./pages/EscritorioConfig.jsx";
+import PropostaImprimir from "./pages/PropostaImprimir.jsx";
 import PropostaPublica from "./pages/PropostaPublica.jsx";
 import Processos from "./pages/Processos.jsx";
 import Processo from "./pages/Processo.jsx";
@@ -62,6 +63,7 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/recuperar-senha" element={<RecuperarSenha />} />
+        <Route path="/propostas/:id/imprimir" element={<RequireAuth><PropostaImprimir /></RequireAuth>} />
 
         <Route
           element={

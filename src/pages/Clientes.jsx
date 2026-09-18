@@ -3,10 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { Page, Card, PrimaryButton, SecondaryButton, EstadoVazio, Explicacao, Field, inputStyle, Badge } from "../components/ui.jsx";
 import { TrackedInput } from "../components/Tracked.jsx";
 import { useToast } from "../context/ToastContext.jsx";
-import { buscarClientesReais, buscarLeadsReais, criarClienteReal } from "../lib/data.js";
+import { buscarClientesReais, criarClienteReal } from "../lib/data.js";
 import { buscarCnpj } from "../lib/integracoes.js";
-import { haQuantoTempo } from "../lib/vocabulario.js";
 import { track } from "../lib/analytics.js";
+import KanbanBoard from "../components/kanban/KanbanBoard.jsx";
 
 // Simplificação radical de navegação (Passo 3): tela que faltava — o menu
 // pedia "Clientes" mas não existia lista nenhuma. Unifica clientes reais e
@@ -18,7 +18,6 @@ export default function Clientes() {
   const { avisar } = useToast();
   const [aba, setAba] = useState("clientes");
   const [clientes, setClientes] = useState([]);
-  const [leads, setLeads] = useState([]);
   const [real, setReal] = useState(false);
   const [novo, setNovo] = useState(null);
 
@@ -27,7 +26,6 @@ export default function Clientes() {
       setClientes(res.dados);
       setReal(res.ok);
     });
-    buscarLeadsReais().then((res) => setLeads(res.dados));
   };
 
   useEffect(() => {
@@ -35,92 +33,81 @@ export default function Clientes() {
   }, []);
 
   return (
-    <Page style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <Explicacao chave="clientes">
-        Todo mundo que pode virar dinheiro: quem já é cliente e quem ainda está negociando.
-      </Explicacao>
+    <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
+      <div className="ol-page" style={{ paddingBottom: aba === "leads" ? 0 : undefined }}>
+        <Explicacao chave="clientes">
+          Todo mundo que pode virar dinheiro: quem já é cliente e quem ainda está negociando — agora com o quadro Kanban completo em "Em negociação".
+        </Explicacao>
 
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-        <div style={{ display: "flex", gap: 4, background: "#F1F3F6", borderRadius: 8, padding: 3 }}>
-          <TabButton active={aba === "clientes"} onClick={() => setAba("clientes")}>
-            Clientes ({clientes.length})
-          </TabButton>
-          <TabButton active={aba === "leads"} onClick={() => setAba("leads")}>
-            Em negociação ({leads.length})
-          </TabButton>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+          <div style={{ display: "flex", gap: 4, background: "#F1F3F6", borderRadius: 8, padding: 3 }}>
+            <TabButton active={aba === "clientes"} onClick={() => setAba("clientes")}>
+              Clientes ({clientes.length})
+            </TabButton>
+            <TabButton active={aba === "leads"} onClick={() => setAba("leads")}>
+              Em negociação
+            </TabButton>
+          </div>
+          {aba === "clientes" && (
+            <PrimaryButton tag="cliente_novo_abrir" onClick={() => setNovo({ nome: "", documento: "", email: "", telefone: "" })}>
+              Novo cliente
+            </PrimaryButton>
+          )}
         </div>
-        <PrimaryButton tag="cliente_novo_abrir" onClick={() => setNovo({ nome: "", documento: "", email: "", telefone: "" })}>
-          Novo cliente
-        </PrimaryButton>
       </div>
 
-      {novo && (
-        <NovoClienteForm
-          novo={novo}
-          setNovo={setNovo}
-          onCancelar={() => setNovo(null)}
-          onCriado={(nome) => {
-            setNovo(null);
-            avisar(`${nome} cadastrado.`);
-            carregar();
-          }}
-        />
+      {aba === "clientes" && (
+        <div className="ol-page" style={{ paddingTop: 0, display: "flex", flexDirection: "column", gap: 16 }}>
+          {novo && (
+            <NovoClienteForm
+              novo={novo}
+              setNovo={setNovo}
+              onCancelar={() => setNovo(null)}
+              onCriado={(nome) => {
+                setNovo(null);
+                avisar(`${nome} cadastrado.`);
+                carregar();
+              }}
+            />
+          )}
+
+          {!real && <Badge bg="#F1F3F6" fg="#5C6675">dados de exemplo (offline)</Badge>}
+
+          {clientes.length === 0 ? (
+            <Card>
+              <EstadoVazio
+                titulo="Nenhum cliente ainda"
+                explicacao="Clientes aparecem aqui quando uma proposta é aceita, ou você pode cadastrar direto."
+                acoes={[{ rotulo: "Novo cliente", onClick: () => setNovo({ nome: "", documento: "", email: "", telefone: "" }) }]}
+              />
+            </Card>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {clientes.map((c) => (
+                <Card key={c.id} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 16px" }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 13.5, fontWeight: 600 }}>{c.nome}</div>
+                    <div style={{ fontSize: 12, color: "#8A929E", marginTop: 2 }}>{c.documento || c.telefone || c.email || "—"}</div>
+                  </div>
+                  <div style={{ fontSize: 12, color: "#6B7480", textAlign: "right", flexShrink: 0 }}>
+                    {c.processosAtivos > 0 ? `${c.processosAtivos} processo${c.processosAtivos > 1 ? "s" : ""} ativo${c.processosAtivos > 1 ? "s" : ""}` : "sem processo ativo"}
+                  </div>
+                  <SecondaryButton tag="cliente_ver" onClick={() => navigate("/processos")}>
+                    Ver
+                  </SecondaryButton>
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
       )}
 
-      {!real && (
-        <Badge bg="#F1F3F6" fg="#5C6675">dados de exemplo (offline)</Badge>
+      {aba === "leads" && (
+        <div style={{ flex: 1, minHeight: 0 }}>
+          <KanbanBoard />
+        </div>
       )}
-
-      {aba === "clientes" &&
-        (clientes.length === 0 ? (
-          <Card>
-            <EstadoVazio
-              titulo="Nenhum cliente ainda"
-              explicacao="Clientes aparecem aqui quando uma proposta é aceita, ou você pode cadastrar direto."
-              acoes={[{ rotulo: "Novo cliente", onClick: () => setNovo({ nome: "", documento: "", email: "", telefone: "" }) }]}
-            />
-          </Card>
-        ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {clientes.map((c) => (
-              <Card key={c.id} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 16px" }}>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 13.5, fontWeight: 600 }}>{c.nome}</div>
-                  <div style={{ fontSize: 12, color: "#8A929E", marginTop: 2 }}>{c.documento || c.telefone || c.email || "—"}</div>
-                </div>
-                <div style={{ fontSize: 12, color: "#6B7480", textAlign: "right", flexShrink: 0 }}>
-                  {c.processosAtivos > 0 ? `${c.processosAtivos} processo${c.processosAtivos > 1 ? "s" : ""} ativo${c.processosAtivos > 1 ? "s" : ""}` : "sem processo ativo"}
-                </div>
-                <SecondaryButton tag="cliente_ver" onClick={() => navigate("/processos")}>
-                  Ver
-                </SecondaryButton>
-              </Card>
-            ))}
-          </div>
-        ))}
-
-      {aba === "leads" &&
-        (leads.length === 0 ? (
-          <Card>
-            <EstadoVazio
-              titulo="Ninguém em negociação agora"
-              explicacao="Leads que ainda não viraram proposta aceita aparecem aqui."
-            />
-          </Card>
-        ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {leads.map((l) => (
-              <Card key={l.id} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 16px" }}>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 13.5, fontWeight: 600 }}>{l.nome}</div>
-                  <div style={{ fontSize: 12, color: "#8A929E", marginTop: 2 }}>{l.interesse || l.telefone || "—"}</div>
-                </div>
-                <div style={{ fontSize: 12, color: "#6B7480" }}>{l.atualizado_em ? haQuantoTempo(l.atualizado_em) : ""}</div>
-              </Card>
-            ))}
-          </div>
-        ))}
-    </Page>
+    </div>
   );
 }
 

@@ -7,6 +7,7 @@
 import { supabase, supabaseConectado } from "./supabaseClient.js";
 import { track } from "./analytics.js";
 import { rotuloStatus as rotuloStatusVocab, rotuloCampo } from "./vocabulario.js";
+import { acharOuCriarCliente } from "./data.js";
 
 const TABELA = { proposta: "propostas", processo: "processos" };
 
@@ -33,10 +34,22 @@ async function executarEfeito(codigo, entidade, id, atual, dados) {
     return;
   }
   if (codigo === "criar_cobranca" && entidade === "proposta") {
+    // cobrancas.cliente_id é NOT NULL — propostas que nunca passaram por
+    // PropostaPublica.jsx (ainda demo) ou vieram do Kanban comercial podem
+    // chegar aqui sem cliente_id. Mesmo auto-heal que gerarProcessoDaProposta
+    // já faz: acha pelo documento ou cria, e regrava na proposta.
+    const cliente = await acharOuCriarCliente(atual);
+    if (!cliente.ok) {
+      track("fluxo_efeito_erro", { codigo, entidade, entidade_id: id, erro: cliente.motivo });
+      return;
+    }
+    if (!atual.cliente_id) {
+      await supabase.from("propostas").update({ cliente_id: cliente.id }).eq("id", id);
+    }
     const vencimento = new Date(Date.now() + 7 * 86400000).toISOString().split("T")[0];
     await supabase.from("cobrancas").insert({
       escritorio_id: atual.escritorio_id,
-      cliente_id: atual.cliente_id,
+      cliente_id: cliente.id,
       proposta_id: id,
       descricao: `Proposta #${String(atual.numero).padStart(4, "0")}`,
       valor: atual.total,
