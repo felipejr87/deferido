@@ -602,20 +602,14 @@ export async function buscarProcessoReal(numero) {
   return { ok: true, dados: mapProcesso(data) };
 }
 
-// Acompanhamento do cliente, sem login, pelo token do link. Usa a função
-// acompanhamento_publico (migração 20261213) para trazer também nome, logo e
-// telefone do escritório, que a regra de segurança não deixa ler direto.
-// Se a função ainda não existir no banco, lê só as tabelas do processo.
+// Acompanhamento do cliente, sem login, pelo token do link. Só passa pela
+// função acompanhamento_publico: as tabelas não têm mais leitura aberta.
 export async function buscarAcompanhamento(token) {
   if (!supabaseConectado || token === "demo") return { ok: true, dados: processoDemo(), escritorio: null };
   const rpc = await supabase.rpc("acompanhamento_publico", { p_token: token });
-  if (!rpc.error && rpc.data) {
-    const { processo, escritorio } = rpc.data;
-    return { ok: true, dados: mapProcesso(processo), escritorio: escritorio ? mapEscritorio(escritorio) : null };
-  }
-  const { data, error } = await supabase.from("processos").select(SELECT_PROCESSO.replace("clientes(nome, documento, telefone, email, endereco, socios, cnae_principal)", "clientes(nome)")).eq("token_publico", token).maybeSingle();
-  if (error || !data) return { ok: false, motivo: "Este link de acompanhamento não existe ou expirou." };
-  return { ok: true, dados: mapProcesso(data), escritorio: null };
+  if (rpc.error || !rpc.data) return { ok: false, motivo: "Este link de acompanhamento não existe ou expirou." };
+  const { processo, escritorio } = rpc.data;
+  return { ok: true, dados: mapProcesso(processo), escritorio: escritorio ? mapEscritorio(escritorio) : null };
 }
 
 // Cada marcação mexe em atualizado_em do processo: é dele que sai o
