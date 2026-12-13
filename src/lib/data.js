@@ -120,6 +120,15 @@ export async function buscarProcessosReais() {
 // Isso é o que permite o auto-save (Parte 0.7) chamar isto a cada 2s sem
 // gerar uma proposta duplicada por tecla: NovaProposta.jsx guarda o id
 // devolvido na primeira gravação e passa nas seguintes.
+// Proposta nasce valendo 15 dias corridos — antes ficava sem validade e o
+// PDF mostrava "—" no campo que o cliente mais olha.
+export const DIAS_VALIDADE_PADRAO = 15;
+export function validadePadrao(hoje = new Date()) {
+  const d = new Date(hoje);
+  d.setDate(d.getDate() + DIAS_VALIDADE_PADRAO);
+  return d.toISOString().slice(0, 10);
+}
+
 export async function salvarPropostaReal({ propostaId, cliente, linhas, subtotal, descontoNum, total, parcelasNum }) {
   if (!supabaseConectado) return { ok: false, motivo: "Supabase não conectado nesta sessão." };
 
@@ -147,7 +156,7 @@ export async function salvarPropostaReal({ propostaId, cliente, linhas, subtotal
   } else {
     const { data, error } = await supabase
       .from("propostas")
-      .insert({ ...payload, escritorio_id: ESCRITORIO_ID, status: "rascunho" })
+      .insert({ ...payload, escritorio_id: ESCRITORIO_ID, status: "rascunho", validade: validadePadrao() })
       .select("id, numero")
       .single();
     if (error) {
@@ -386,36 +395,278 @@ export async function buscarPropostaCompleta(id) {
   if (!supabaseConectado) return { ok: false, motivo: "Supabase não conectado nesta sessão." };
   const { data, error } = await supabase
     .from("propostas")
-    .select("id, numero, cliente_nome, cliente_doc, criado_em, validade, total, forma_pagamento, parcelas, proposta_itens(descricao, quantidade, valor_unit, valor_total), leads(regime_tributario, faturamento_medio, empregados_clt, nfs_mes)")
+    .select("id, numero, cliente_nome, cliente_doc, cliente_email, cliente_telefone, criado_em, validade, subtotal, desconto, total, forma_pagamento, parcelas, observacoes, proposta_itens(descricao, quantidade, valor_unit, valor_total, ordem, servicos(categoria, tipo_cobranca, prazo_dias, descricao)), leads(regime_tributario, faturamento_medio, empregados_clt, nfs_mes)")
     .eq("id", id)
     .single();
   if (error) return { ok: false, motivo: motivoAmigavel(error) };
   return { ok: true, dados: data };
 }
 
-const CONFIRMAR = "a confirmar";
 
 // Dados reais do escritório pro rodapé da proposta em PDF (Kanban
 // comercial). CNPJ/endereço/telefone/e-mail ainda não têm tela de edição
 // real no app — ficam "a confirmar" até existir uma (mesmo texto do
 // protótipo, não escondido/inventado).
-export async function buscarEscritorioReal() {
-  const vazio = { nome: "Open Legaliza", razaoSocial: "Open Legaliza Corporate Services LTDA", cnpj: CONFIRMAR, telefone: CONFIRMAR, email: CONFIRMAR, endereco: CONFIRMAR, logoUrl: null };
-  if (!supabaseConectado) return { ok: false, dados: vazio };
-  const { data, error } = await supabase.from("escritorios").select("nome, razao_social, cnpj, telefone, email, endereco, logo_url").eq("id", ESCRITORIO_ID).single();
-  if (error || !data) return { ok: false, dados: vazio };
-  const end = data.endereco;
-  const enderecoTexto = end && typeof end === "object" ? [end.logradouro, end.numero, end.bairro, end.municipio && `${end.municipio}/${end.uf || ""}`].filter(Boolean).join(", ") : null;
+// Endereço fica em escritorios.endereco (jsonb). Texto de uma linha pro
+// rodapé do PDF; campos vazios são pulados.
+export function enderecoEmTexto(end) {
+  if (!end || typeof end !== "object") return null;
+  const cidade = [end.municipio, end.uf].filter(Boolean).join("/");
+  const texto = [[end.logradouro, end.numero].filter(Boolean).join(", "), end.bairro, cidade, end.cep && `CEP ${end.cep}`].filter(Boolean).join(" · ");
+  return texto || null;
+}
+
+function mapEscritorio(data) {
+  const end = data.endereco && typeof data.endereco === "object" ? data.endereco : {};
   return {
-    ok: true,
-    dados: {
-      nome: data.nome || "Open Legaliza",
-      razaoSocial: data.razao_social || vazio.razaoSocial,
-      cnpj: data.cnpj || CONFIRMAR,
-      telefone: data.telefone || CONFIRMAR,
-      email: data.email || CONFIRMAR,
-      endereco: enderecoTexto || CONFIRMAR,
-      logoUrl: data.logo_url || null,
+    nome: data.nome || "Open Legaliza",
+    razaoSocial: data.razao_social || "",
+    cnpj: data.cnpj || "",
+    telefone: data.telefone || "",
+    email: data.email || "",
+    endereco: {
+      logradouro: end.logradouro || "",
+      numero: end.numero || "",
+      bairro: end.bairro || "",
+      municipio: end.municipio || "",
+      uf: end.uf || "",
+      cep: end.cep || "",
     },
+    enderecoTexto: enderecoEmTexto(end) || "",
+    logoUrl: data.logo_url || null,
+    corPrimaria: data.cor_primaria || "#0A4D9E",
   };
+}
+
+export const ESCRITORIO_VAZIO = mapEscritorio({ nome: "Open Legaliza", razao_social: "Open Legaliza Corporate Services LTDA" });
+
+export async function buscarEscritorioReal() {
+  if (!supabaseConectado) return { ok: false, dados: ESCRITORIO_VAZIO };
+  const { data, error } = await supabase
+    .from("escritorios")
+    .select("nome, razao_social, cnpj, telefone, email, endereco, logo_url, cor_primaria")
+    .eq("id", ESCRITORIO_ID)
+    .single();
+  if (error || !data) return { ok: false, dados: ESCRITORIO_VAZIO };
+  return { ok: true, dados: mapEscritorio(data) };
+}
+
+// Grava os dados do escritório que saem na proposta. O logo vai como data
+// URL (PNG reduzido no navegador) direto em escritorios.logo_url — sem
+// bucket de Storage, então não precisa de migration nova.
+export async function salvarEscritorioReal(dados) {
+  if (!supabaseConectado) return { ok: false, motivo: "Sem conexão com o banco. Os dados não foram salvos." };
+  const payload = {
+    nome: dados.nome?.trim() || "Open Legaliza",
+    razao_social: dados.razaoSocial?.trim() || null,
+    cnpj: dados.cnpj?.trim() || null,
+    telefone: dados.telefone?.trim() || null,
+    email: dados.email?.trim() || null,
+    endereco: dados.endereco || null,
+    logo_url: dados.logoUrl || null,
+    cor_primaria: dados.corPrimaria || "#0A4D9E",
+  };
+  const { data, error } = await supabase
+    .from("escritorios")
+    .update(payload)
+    .eq("id", ESCRITORIO_ID)
+    .select("nome, razao_social, cnpj, telefone, email, endereco, logo_url, cor_primaria")
+    .single();
+  if (error) {
+    track("escritorio_salvar_erro", { erro: error.message });
+    return { ok: false, motivo: motivoAmigavel(error) };
+  }
+  track("escritorio_salvar_sucesso", {});
+  return { ok: true, dados: mapEscritorio(data) };
+}
+
+// ============================================
+// PROCESSO — tela interna e acompanhamento do cliente
+// ============================================
+// Antes a tela de processo era um exemplo fixo (#0087). Agora lê o processo
+// de verdade pelo número da URL, com etapas, documentos e linha do tempo, e
+// grava cada marcação. Sem Supabase, usa um processo de demonstração com
+// datas relativas a hoje, para a demo nunca mostrar "parado há 90 dias".
+const SELECT_PROCESSO = `id, numero, titulo, status, orgao, protocolo, iniciado_em, prazo_estimado, atualizado_em, token_publico, observacoes,
+  clientes(nome, documento, telefone, email, endereco, socios, cnae_principal),
+  servicos(nome), propostas(numero),
+  processo_etapas(id, nome, ordem, concluida, concluida_em, prazo),
+  processo_documentos(id, nome, obrigatorio, recebido, recebido_em),
+  processo_eventos(id, tipo, descricao, visivel_cliente, criado_em)`;
+
+function isoDiasAtras(dias, hora = 10) {
+  const d = new Date();
+  d.setDate(d.getDate() - dias);
+  d.setHours(hora, 0, 0, 0);
+  return d.toISOString();
+}
+function dataDiasAFrente(dias) {
+  const d = new Date();
+  d.setDate(d.getDate() + dias);
+  return d.toISOString().slice(0, 10);
+}
+
+export function processoDemo() {
+  return {
+    id: "demo-processo",
+    demo: true,
+    numero: "#0087",
+    titulo: "Abertura ME / LTDA — Ricardo Menezes",
+    servico: "Abertura ME / LTDA",
+    status: "aguardando_docs",
+    orgao: "Junta Comercial de SP",
+    protocolo: "",
+    iniciadoEm: isoDiasAtras(9).slice(0, 10),
+    prazoEstimado: dataDiasAFrente(12),
+    atualizadoEm: isoDiasAtras(6),
+    token: "demo",
+    propostaNumero: "#0145",
+    clienteNome: "Ricardo Menezes",
+    cliente: {
+      nome: "Ricardo Menezes",
+      documento: "",
+      telefone: "",
+      email: "",
+      endereco: { logradouro: "Rua das Figueiras", numero: "1200", bairro: "Jardim", municipio: "Santo André", uf: "SP", cep: "09080-300" },
+      socios: [
+        { nome: "Ricardo Menezes", cpf: "529.982.247-25" },
+        { nome: "Paula Menezes", cpf: "111.444.777-36" },
+      ],
+      cnaePrincipal: "7319-0/02 Promoção de vendas",
+    },
+    etapas: [
+      { id: "e1", nome: "Consulta de viabilidade", ordem: 0, concluida: true, concluidaEm: isoDiasAtras(8), prazo: null },
+      { id: "e2", nome: "Contrato social", ordem: 1, concluida: true, concluidaEm: isoDiasAtras(6), prazo: null },
+      { id: "e3", nome: "Registro na Junta Comercial", ordem: 2, concluida: false, concluidaEm: null, prazo: dataDiasAFrente(5) },
+      { id: "e4", nome: "Inscrição na Receita Federal", ordem: 3, concluida: false, concluidaEm: null, prazo: dataDiasAFrente(9) },
+      { id: "e5", nome: "CNPJ emitido e entrega", ordem: 4, concluida: false, concluidaEm: null, prazo: dataDiasAFrente(12) },
+    ],
+    documentos: [
+      { id: "d1", nome: "RG e CPF dos sócios", obrigatorio: true, recebido: true, recebidoEm: isoDiasAtras(8) },
+      { id: "d2", nome: "Comprovante de endereço dos sócios", obrigatorio: true, recebido: true, recebidoEm: isoDiasAtras(8) },
+      { id: "d3", nome: "IPTU do imóvel da sede", obrigatorio: true, recebido: false, recebidoEm: null },
+      { id: "d4", nome: "Contrato de locação", obrigatorio: true, recebido: false, recebidoEm: null },
+    ],
+    eventos: [
+      { id: "v1", tipo: "criado", descricao: "Processo aberto a partir da proposta #0145 aceita.", visivelCliente: true, criadoEm: isoDiasAtras(9, 9) },
+      { id: "v2", tipo: "documento", descricao: "Recebemos RG, CPF e comprovante de endereço dos dois sócios.", visivelCliente: true, criadoEm: isoDiasAtras(8, 16) },
+      { id: "v3", tipo: "etapa", descricao: "Etapa concluída: Consulta de viabilidade.", visivelCliente: true, criadoEm: isoDiasAtras(8, 11) },
+      { id: "v4", tipo: "etapa", descricao: "Etapa concluída: Contrato social.", visivelCliente: true, criadoEm: isoDiasAtras(6, 15) },
+      { id: "v5", tipo: "nota", descricao: "Cliente disse que manda o IPTU esta semana.", visivelCliente: false, criadoEm: isoDiasAtras(6, 15) },
+    ],
+  };
+}
+
+function mapProcesso(p) {
+  const c = p.clientes || {};
+  return {
+    id: p.id,
+    demo: false,
+    numero: formatarNumero(p.numero),
+    titulo: p.titulo,
+    servico: p.servicos?.nome || p.titulo,
+    status: p.status,
+    orgao: p.orgao || "",
+    protocolo: p.protocolo || "",
+    iniciadoEm: p.iniciado_em,
+    prazoEstimado: p.prazo_estimado,
+    atualizadoEm: p.atualizado_em,
+    token: p.token_publico,
+    observacoes: p.observacoes || "",
+    propostaNumero: p.propostas?.numero ? formatarNumero(p.propostas.numero) : "",
+    clienteNome: c.nome || "",
+    cliente: {
+      nome: c.nome || "",
+      documento: c.documento || "",
+      telefone: c.telefone || "",
+      email: c.email || "",
+      endereco: c.endereco || {},
+      socios: Array.isArray(c.socios) ? c.socios : [],
+      cnaePrincipal: c.cnae_principal || "",
+    },
+    etapas: (p.processo_etapas || []).map((e) => ({ id: e.id, nome: e.nome, ordem: e.ordem, concluida: !!e.concluida, concluidaEm: e.concluida_em, prazo: e.prazo })),
+    documentos: (p.processo_documentos || []).map((d) => ({ id: d.id, nome: d.nome, obrigatorio: d.obrigatorio !== false, recebido: !!d.recebido, recebidoEm: d.recebido_em })),
+    eventos: (p.processo_eventos || [])
+      .map((v) => ({ id: v.id, tipo: v.tipo, descricao: v.descricao, visivelCliente: !!v.visivel_cliente, criadoEm: v.criado_em }))
+      .sort((a, b) => String(a.criadoEm).localeCompare(String(b.criadoEm))),
+  };
+}
+
+export async function buscarProcessoReal(numero) {
+  const n = parseInt(String(numero || "").replace(/\D/g, ""), 10);
+  if (!supabaseConectado) return { ok: false, dados: processoDemo() };
+  if (!n) return { ok: false, motivo: "Número de processo inválido." };
+  const { data, error } = await supabase.from("processos").select(SELECT_PROCESSO).eq("escritorio_id", ESCRITORIO_ID).eq("numero", n).maybeSingle();
+  if (error) return { ok: false, motivo: motivoAmigavel(error) };
+  if (!data) return { ok: false, motivo: `Não achei o processo #${String(n).padStart(4, "0")}.` };
+  return { ok: true, dados: mapProcesso(data) };
+}
+
+// Acompanhamento do cliente, sem login, pelo token do link. Usa a função
+// acompanhamento_publico (migração 20261213) para trazer também nome, logo e
+// telefone do escritório, que a regra de segurança não deixa ler direto.
+// Se a função ainda não existir no banco, lê só as tabelas do processo.
+export async function buscarAcompanhamento(token) {
+  if (!supabaseConectado || token === "demo") return { ok: true, dados: processoDemo(), escritorio: null };
+  const rpc = await supabase.rpc("acompanhamento_publico", { p_token: token });
+  if (!rpc.error && rpc.data) {
+    const { processo, escritorio } = rpc.data;
+    return { ok: true, dados: mapProcesso(processo), escritorio: escritorio ? mapEscritorio(escritorio) : null };
+  }
+  const { data, error } = await supabase.from("processos").select(SELECT_PROCESSO.replace("clientes(nome, documento, telefone, email, endereco, socios, cnae_principal)", "clientes(nome)")).eq("token_publico", token).maybeSingle();
+  if (error || !data) return { ok: false, motivo: "Este link de acompanhamento não existe ou expirou." };
+  return { ok: true, dados: mapProcesso(data), escritorio: null };
+}
+
+// Cada marcação mexe em atualizado_em do processo: é dele que sai o
+// "parado há X dias" que o escritório e o cliente veem.
+async function tocarProcesso(processoId, extras = {}) {
+  return supabase.from("processos").update({ atualizado_em: new Date().toISOString(), ...extras }).eq("id", processoId);
+}
+
+export async function registrarEventoProcesso(processoId, { tipo, descricao, visivelCliente }) {
+  if (!supabaseConectado || processoId === "demo-processo") return { ok: false, local: true };
+  const { data, error } = await supabase
+    .from("processo_eventos")
+    .insert({ processo_id: processoId, tipo, descricao, visivel_cliente: !!visivelCliente })
+    .select("id, tipo, descricao, visivel_cliente, criado_em")
+    .single();
+  if (error) return { ok: false, motivo: motivoAmigavel(error) };
+  await tocarProcesso(processoId);
+  return { ok: true, evento: { id: data.id, tipo: data.tipo, descricao: data.descricao, visivelCliente: data.visivel_cliente, criadoEm: data.criado_em } };
+}
+
+export async function marcarEtapaReal(processoId, etapaId, concluida) {
+  if (!supabaseConectado || processoId === "demo-processo") return { ok: false, local: true };
+  const { error } = await supabase
+    .from("processo_etapas")
+    .update({ concluida, concluida_em: concluida ? new Date().toISOString() : null })
+    .eq("id", etapaId);
+  if (error) return { ok: false, motivo: motivoAmigavel(error) };
+  await tocarProcesso(processoId);
+  return { ok: true };
+}
+
+export async function marcarDocumentoReal(processoId, docId, recebido) {
+  if (!supabaseConectado || processoId === "demo-processo") return { ok: false, local: true };
+  const { error } = await supabase
+    .from("processo_documentos")
+    .update({ recebido, recebido_em: recebido ? new Date().toISOString() : null })
+    .eq("id", docId);
+  if (error) return { ok: false, motivo: motivoAmigavel(error) };
+  await tocarProcesso(processoId);
+  return { ok: true };
+}
+
+export async function atualizarProcessoReal(processoId, campos) {
+  if (!supabaseConectado || processoId === "demo-processo") return { ok: false, local: true };
+  const linha = {};
+  if ("status" in campos) linha.status = campos.status;
+  if ("orgao" in campos) linha.orgao = campos.orgao || null;
+  if ("protocolo" in campos) linha.protocolo = campos.protocolo || null;
+  if ("prazoEstimado" in campos) linha.prazo_estimado = campos.prazoEstimado || null;
+  if (campos.status === "concluido") linha.concluido_em = new Date().toISOString().slice(0, 10);
+  const { error } = await tocarProcesso(processoId, linha);
+  if (error) return { ok: false, motivo: motivoAmigavel(error) };
+  return { ok: true };
 }
