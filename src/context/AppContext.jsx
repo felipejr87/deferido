@@ -1,8 +1,9 @@
-import { createContext, useContext, useMemo, useState, useCallback } from "react";
+import { createContext, useContext, useMemo, useState, useCallback, useEffect } from "react";
 import { ETAPAS, DOCS } from "../data/mock.js";
 import { track } from "../lib/analytics.js";
 import { sha256Hex } from "../lib/hash.js";
 import { useCatalogo } from "../hooks/useCatalogo.js";
+import { buscarEscritorioReal } from "../lib/data.js";
 
 const AppContext = createContext(null);
 
@@ -14,6 +15,18 @@ const DEFAULT_ESCRITORIO = {
 
 export function AppProvider({ children }) {
   const [escritorio, setEscritorio] = useState(DEFAULT_ESCRITORIO);
+
+  // Nome, cor e logo vêm do banco (tela Configurações → Escritório). Antes
+  // ficavam só em memória e voltavam pro padrão a cada recarga.
+  useEffect(() => {
+    let vivo = true;
+    buscarEscritorioReal().then((res) => {
+      if (vivo && res.ok) setEscritorio((s) => ({ ...s, ...res.dados }));
+    });
+    return () => {
+      vivo = false;
+    };
+  }, []);
   const catalogo = useCatalogo();
 
   // Estado do construtor de proposta (equivalente ao state do DCLogic no
@@ -21,14 +34,12 @@ export function AppProvider({ children }) {
   // começa vazio: os dois itens de demonstração fixos (ids 2 e 5 do mock)
   // não têm mais sentido depois que o catálogo é carregado do banco.
   const [itens, setItens] = useState([]);
-  const [desconto, setDesconto] = useState("150");
-  const [parcelas, setParcelas] = useState("3");
-  const [cliente, setCliente] = useState({
-    nome: "Ricardo Menezes",
-    doc: "128.440.902-55",
-    tel: "(11) 98844-2071",
-    email: "ricardo.menezes@gmail.com",
-  });
+  // Proposta nova começa em branco — antes vinha com um cliente de exemplo
+  // (Ricardo Menezes), desconto de R$ 150 e 3 parcelas, e era fácil mandar
+  // isso por engano para um cliente de verdade.
+  const [desconto, setDesconto] = useState("0");
+  const [parcelas, setParcelas] = useState("1");
+  const [cliente, setCliente] = useState({ nome: "", doc: "", tel: "", email: "" });
 
   // Estado do aceite digital (portal público da proposta)
   const [aceiteNome, setAceiteNome] = useState("");

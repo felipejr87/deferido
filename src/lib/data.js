@@ -120,6 +120,15 @@ export async function buscarProcessosReais() {
 // Isso é o que permite o auto-save (Parte 0.7) chamar isto a cada 2s sem
 // gerar uma proposta duplicada por tecla: NovaProposta.jsx guarda o id
 // devolvido na primeira gravação e passa nas seguintes.
+// Proposta nasce valendo 15 dias corridos — antes ficava sem validade e o
+// PDF mostrava "—" no campo que o cliente mais olha.
+export const DIAS_VALIDADE_PADRAO = 15;
+export function validadePadrao(hoje = new Date()) {
+  const d = new Date(hoje);
+  d.setDate(d.getDate() + DIAS_VALIDADE_PADRAO);
+  return d.toISOString().slice(0, 10);
+}
+
 export async function salvarPropostaReal({ propostaId, cliente, linhas, subtotal, descontoNum, total, parcelasNum }) {
   if (!supabaseConectado) return { ok: false, motivo: "Supabase não conectado nesta sessão." };
 
@@ -147,7 +156,7 @@ export async function salvarPropostaReal({ propostaId, cliente, linhas, subtotal
   } else {
     const { data, error } = await supabase
       .from("propostas")
-      .insert({ ...payload, escritorio_id: ESCRITORIO_ID, status: "rascunho" })
+      .insert({ ...payload, escritorio_id: ESCRITORIO_ID, status: "rascunho", validade: validadePadrao() })
       .select("id, numero")
       .single();
     if (error) {
@@ -386,36 +395,87 @@ export async function buscarPropostaCompleta(id) {
   if (!supabaseConectado) return { ok: false, motivo: "Supabase não conectado nesta sessão." };
   const { data, error } = await supabase
     .from("propostas")
-    .select("id, numero, cliente_nome, cliente_doc, criado_em, validade, total, forma_pagamento, parcelas, proposta_itens(descricao, quantidade, valor_unit, valor_total), leads(regime_tributario, faturamento_medio, empregados_clt, nfs_mes)")
+    .select("id, numero, cliente_nome, cliente_doc, cliente_email, cliente_telefone, criado_em, validade, subtotal, desconto, total, forma_pagamento, parcelas, observacoes, proposta_itens(descricao, quantidade, valor_unit, valor_total, ordem, servicos(categoria, tipo_cobranca, prazo_dias, descricao)), leads(regime_tributario, faturamento_medio, empregados_clt, nfs_mes)")
     .eq("id", id)
     .single();
   if (error) return { ok: false, motivo: motivoAmigavel(error) };
   return { ok: true, dados: data };
 }
 
-const CONFIRMAR = "a confirmar";
 
 // Dados reais do escritório pro rodapé da proposta em PDF (Kanban
 // comercial). CNPJ/endereço/telefone/e-mail ainda não têm tela de edição
 // real no app — ficam "a confirmar" até existir uma (mesmo texto do
 // protótipo, não escondido/inventado).
-export async function buscarEscritorioReal() {
-  const vazio = { nome: "Open Legaliza", razaoSocial: "Open Legaliza Corporate Services LTDA", cnpj: CONFIRMAR, telefone: CONFIRMAR, email: CONFIRMAR, endereco: CONFIRMAR, logoUrl: null };
-  if (!supabaseConectado) return { ok: false, dados: vazio };
-  const { data, error } = await supabase.from("escritorios").select("nome, razao_social, cnpj, telefone, email, endereco, logo_url").eq("id", ESCRITORIO_ID).single();
-  if (error || !data) return { ok: false, dados: vazio };
-  const end = data.endereco;
-  const enderecoTexto = end && typeof end === "object" ? [end.logradouro, end.numero, end.bairro, end.municipio && `${end.municipio}/${end.uf || ""}`].filter(Boolean).join(", ") : null;
+// Endereço fica em escritorios.endereco (jsonb). Texto de uma linha pro
+// rodapé do PDF; campos vazios são pulados.
+export function enderecoEmTexto(end) {
+  if (!end || typeof end !== "object") return null;
+  const cidade = [end.municipio, end.uf].filter(Boolean).join("/");
+  const texto = [[end.logradouro, end.numero].filter(Boolean).join(", "), end.bairro, cidade, end.cep && `CEP ${end.cep}`].filter(Boolean).join(" · ");
+  return texto || null;
+}
+
+function mapEscritorio(data) {
+  const end = data.endereco && typeof data.endereco === "object" ? data.endereco : {};
   return {
-    ok: true,
-    dados: {
-      nome: data.nome || "Open Legaliza",
-      razaoSocial: data.razao_social || vazio.razaoSocial,
-      cnpj: data.cnpj || CONFIRMAR,
-      telefone: data.telefone || CONFIRMAR,
-      email: data.email || CONFIRMAR,
-      endereco: enderecoTexto || CONFIRMAR,
-      logoUrl: data.logo_url || null,
+    nome: data.nome || "Open Legaliza",
+    razaoSocial: data.razao_social || "",
+    cnpj: data.cnpj || "",
+    telefone: data.telefone || "",
+    email: data.email || "",
+    endereco: {
+      logradouro: end.logradouro || "",
+      numero: end.numero || "",
+      bairro: end.bairro || "",
+      municipio: end.municipio || "",
+      uf: end.uf || "",
+      cep: end.cep || "",
     },
+    enderecoTexto: enderecoEmTexto(end) || "",
+    logoUrl: data.logo_url || null,
+    corPrimaria: data.cor_primaria || "#0A4D9E",
   };
+}
+
+export const ESCRITORIO_VAZIO = mapEscritorio({ nome: "Open Legaliza", razao_social: "Open Legaliza Corporate Services LTDA" });
+
+export async function buscarEscritorioReal() {
+  if (!supabaseConectado) return { ok: false, dados: ESCRITORIO_VAZIO };
+  const { data, error } = await supabase
+    .from("escritorios")
+    .select("nome, razao_social, cnpj, telefone, email, endereco, logo_url, cor_primaria")
+    .eq("id", ESCRITORIO_ID)
+    .single();
+  if (error || !data) return { ok: false, dados: ESCRITORIO_VAZIO };
+  return { ok: true, dados: mapEscritorio(data) };
+}
+
+// Grava os dados do escritório que saem na proposta. O logo vai como data
+// URL (PNG reduzido no navegador) direto em escritorios.logo_url — sem
+// bucket de Storage, então não precisa de migration nova.
+export async function salvarEscritorioReal(dados) {
+  if (!supabaseConectado) return { ok: false, motivo: "Sem conexão com o banco. Os dados não foram salvos." };
+  const payload = {
+    nome: dados.nome?.trim() || "Open Legaliza",
+    razao_social: dados.razaoSocial?.trim() || null,
+    cnpj: dados.cnpj?.trim() || null,
+    telefone: dados.telefone?.trim() || null,
+    email: dados.email?.trim() || null,
+    endereco: dados.endereco || null,
+    logo_url: dados.logoUrl || null,
+    cor_primaria: dados.corPrimaria || "#0A4D9E",
+  };
+  const { data, error } = await supabase
+    .from("escritorios")
+    .update(payload)
+    .eq("id", ESCRITORIO_ID)
+    .select("nome, razao_social, cnpj, telefone, email, endereco, logo_url, cor_primaria")
+    .single();
+  if (error) {
+    track("escritorio_salvar_erro", { erro: error.message });
+    return { ok: false, motivo: motivoAmigavel(error) };
+  }
+  track("escritorio_salvar_sucesso", {});
+  return { ok: true, dados: mapEscritorio(data) };
 }

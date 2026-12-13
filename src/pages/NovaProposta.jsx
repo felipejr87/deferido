@@ -20,7 +20,6 @@ const OPCOES_PARCELAS = [
   { value: "6", label: "6× sem juros" },
 ];
 
-const NOVO_NUMERO = "#0149";
 const TOKEN = "a7f3c1e908d2b45f";
 
 export default function NovaProposta() {
@@ -89,20 +88,55 @@ export default function NovaProposta() {
   const margemCor = total > 0 && margem / total < 0.4 ? "#A33F36" : "#1F6F4C";
   const parcelaTexto = parcelasNum > 1 ? `${parcelasNum}× de ${brl(total / parcelasNum)}` : "Pagamento à vista";
 
-  const enviarWhatsapp = () => {
-    track("proposta_enviar_whatsapp", { numero: NOVO_NUMERO, total });
-    const link = `${window.location.origin}/propostas/publica`;
-    const msg = encodeURIComponent(
-      `Olá ${cliente.nome.split(" ")[0]}! Aqui está sua proposta ${NOVO_NUMERO} da ${escritorio.nome}: ${link}`,
-    );
-    const tel = cliente.tel.replace(/\D/g, "");
-    window.open(`https://wa.me/55${tel}?text=${msg}`, "_blank", "noopener");
-    navigate("/propostas/publica");
+  // Abre o PDF numa aba nova (rota /propostas/:id/imprimir) depois de
+  // gravar — antes o botão imprimia a própria tela de edição.
+  // A aba é aberta já no clique (antes de esperar o banco) para o
+  // navegador não bloquear como pop-up.
+  const abrirPdf = async () => {
+    const aba = window.open("", "_blank");
+    const res = await gravar();
+    if (res.skip || !res.ok) {
+      aba?.close();
+      setSalvo({ ok: false, motivo: res.motivo || motivoSemSalvar() });
+      return null;
+    }
+    setSalvo(res);
+    track("proposta_baixar_pdf", { numero: res.numero });
+    const url = `/propostas/${res.id}/imprimir`;
+    if (aba) aba.location.href = url;
+    else window.open(url, "_blank");
+    return res;
   };
 
-  const baixarPdf = () => {
-    track("proposta_baixar_pdf", { numero: NOVO_NUMERO });
-    window.print();
+  // WhatsApp não anexa arquivo por link: a conversa abre com o texto pronto
+  // e o PDF fica no link "Ver PDF" logo abaixo dos botões. Antes a mensagem levava o link
+  // da tela de demonstração (/propostas/publica), que não mostra a
+  // proposta real.
+  const enviarWhatsapp = async () => {
+    const aba = window.open("", "_blank");
+    const res = await gravar();
+    if (res.skip || !res.ok) {
+      aba?.close();
+      setSalvo({ ok: false, motivo: res.motivo || motivoSemSalvar() });
+      return;
+    }
+    setSalvo(res);
+    track("proposta_enviar_whatsapp", { numero: res.numero, total });
+    const primeiroNome = cliente.nome.trim().split(" ")[0] || "";
+    const msg = encodeURIComponent(
+      `Olá ${primeiroNome}! Segue a proposta ${res.numero} da ${escritorio.nome}, no valor de ${brl(total)}. Envio o PDF aqui em seguida.`,
+    );
+    const tel = cliente.tel.replace(/\D/g, "");
+    const url = `https://wa.me/${tel ? "55" + tel : ""}?text=${msg}`;
+    if (aba) aba.location.href = url;
+    else window.open(url, "_blank", "noopener");
+  };
+
+  const motivoSemSalvar = () => {
+    if (!supabaseConectado) return "Sem conexão com o banco. A proposta não foi salva.";
+    if (linhas.length === 0) return "Adicione ao menos um serviço antes de salvar.";
+    if (!cliente.nome.trim()) return "Preencha o nome do cliente antes de salvar.";
+    return "Não foi possível salvar.";
   };
 
   const itemMock = linhas.find((l) => l.servico._mock);
@@ -111,7 +145,7 @@ export default function NovaProposta() {
   // MESMA proposta depois da primeira vez (propostaIdRef), nunca duas
   // linhas por causa de rascunho automático + clique manual.
   const gravar = async () => {
-    if (!supabaseConectado || linhas.length === 0) return { skip: true };
+    if (!supabaseConectado || linhas.length === 0 || !cliente.nome.trim()) return { skip: true };
     if (itemMock) return { ok: false, motivo: `"${itemMock.servico.nome}" não está no catálogo real (dados de exemplo offline) — recarregue a página ou cadastre o serviço em Catálogo antes de salvar.` };
     const res = await salvarPropostaReal({ propostaId: propostaIdRef.current, cliente, linhas, subtotal, descontoNum, total, parcelasNum });
     if (res.ok && res.id) propostaIdRef.current = res.id;
@@ -119,13 +153,13 @@ export default function NovaProposta() {
   };
 
   const salvarRascunho = async () => {
-    track("proposta_salvar_rascunho", { numero: NOVO_NUMERO });
+    track("proposta_salvar_rascunho", {});
     setSalvando(true);
     setSalvo(null);
     const res = await gravar();
     setSalvando(false);
     if (res.skip) {
-      setSalvo({ ok: false, motivo: !supabaseConectado ? "Supabase não conectado nesta sessão." : "Adicione ao menos um serviço antes de salvar." });
+      setSalvo({ ok: false, motivo: motivoSemSalvar() });
       return;
     }
     setSalvo(res);
@@ -140,7 +174,7 @@ export default function NovaProposta() {
       const res = await gravar();
       if (!res.skip && !res.ok) throw new Error(res.motivo);
     },
-    { ativo: supabaseConectado && linhas.length > 0 },
+    { ativo: supabaseConectado && linhas.length > 0 && Boolean(cliente.nome.trim()) },
   );
 
   return (
@@ -318,7 +352,7 @@ export default function NovaProposta() {
         }}
       >
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
-          <div style={{ fontSize: 13, fontWeight: 600 }}>Proposta {NOVO_NUMERO}</div>
+          <div style={{ fontSize: 13, fontWeight: 600 }}>{salvo?.ok ? `Proposta ${salvo.numero}` : "Nova proposta"}</div>
           {estadoAutoSave !== "ocioso" ? <IndicadorSalvamento estado={estadoAutoSave} /> : <div style={{ fontSize: 11.5, color: "#8A929E" }}>Rascunho</div>}
         </div>
 
@@ -435,7 +469,6 @@ export default function NovaProposta() {
             <Tracked
               as="div"
               tag="enviar_whatsapp"
-              data={{ numero: NOVO_NUMERO }}
               className="ol-btn-primary"
               onClick={enviarWhatsapp}
               style={{ padding: 11, borderRadius: 7, background: escritorio.corPrimaria, color: "#fff", textAlign: "center", fontSize: 13, fontWeight: 500, cursor: "pointer" }}
@@ -458,7 +491,7 @@ export default function NovaProposta() {
                 as="div"
                 tag="baixar_pdf"
                 className="ol-btn-secondary"
-                onClick={baixarPdf}
+                onClick={abrirPdf}
                 style={{ padding: 10, border: "1px solid #DDE1E7", borderRadius: 7, textAlign: "center", fontSize: 12.5, cursor: "pointer" }}
               >
                 Baixar PDF
@@ -467,7 +500,16 @@ export default function NovaProposta() {
           </div>
           {salvo && (
             <div style={{ fontSize: 12, color: salvo.ok ? "#1F6F4C" : "#A33F36", background: salvo.ok ? "#EAF6EE" : "#FBEDEC", borderRadius: 8, padding: "8px 10px" }}>
-              {salvo.ok ? `Rascunho salvo como proposta ${salvo.numero} no Postgres.` : salvo.motivo}
+              {salvo.ok ? (
+                <>
+                  Proposta {salvo.numero} salva.{" "}
+                  <a href={`/propostas/${salvo.id}/imprimir`} target="_blank" rel="noopener" style={{ color: "#1F6F4C", fontWeight: 600 }}>
+                    Ver PDF
+                  </a>
+                </>
+              ) : (
+                salvo.motivo
+              )}
             </div>
           )}
         </div>

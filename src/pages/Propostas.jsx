@@ -197,6 +197,11 @@ export default function Propostas() {
               </div>
               <div style={{ fontSize: 12.5, color: "#8A929E", fontVariantNumeric: "tabular-nums" }}>{p.data}</div>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                {p.id && (
+                  <AcaoLink tag="proposta_ver_pdf" data={{ numero: p.numero }} onClick={() => window.open(`/propostas/${p.id}/imprimir`, "_blank", "noopener")}>
+                    Ver PDF
+                  </AcaoLink>
+                )}
                 {podeGerarProcesso && (
                   <AcaoLink tag="proposta_criar_processo" data={{ numero: p.numero }} onClick={() => criarProcesso(p)}>
                     {gerando === p.numero ? "Gerando…" : "Criar processo"}
