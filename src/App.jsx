@@ -15,6 +15,7 @@ import PropostaPublica from "./pages/PropostaPublica.jsx";
 import Processos from "./pages/Processos.jsx";
 import Processo from "./pages/Processo.jsx";
 import PortalCliente from "./pages/PortalCliente.jsx";
+import Acompanhamento from "./pages/Acompanhamento.jsx";
 import Usuarios from "./pages/Usuarios.jsx";
 import Auditoria from "./pages/Auditoria.jsx";
 import Lgpd from "./pages/Lgpd.jsx";
@@ -63,6 +64,7 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/recuperar-senha" element={<RecuperarSenha />} />
+        <Route path="/acompanhar/:token" element={<Acompanhamento />} />
         <Route path="/propostas/:id/imprimir" element={<RequireAuth><PropostaImprimir /></RequireAuth>} />
 
         <Route
