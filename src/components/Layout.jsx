@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Outlet, useNavigate, useLocation, useParams } from "react-router-dom";
-import { Home, FileText, FolderOpen, Users, Wallet, Settings } from "lucide-react";
+import { Home, FileText, FolderOpen, Users, Wallet, Settings, CircleHelp } from "lucide-react";
 import { useApp } from "../context/AppContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useIsMobile } from "../hooks/useIsMobile.js";
@@ -8,6 +8,7 @@ import { buscarPropostasReais, buscarProcessosReais } from "../lib/data.js";
 import { routeMeta } from "../routesConfig.js";
 import { Tracked } from "./Tracked.jsx";
 import GlobalSearch from "./GlobalSearch.jsx";
+import { TourProvider, useTour } from "./TourGuiado.jsx";
 
 // Simplificação radical de navegação (Passo 1): o menu tinha 25 itens em 7
 // grupos espelhando os blocos da spec — não o trabalho de uma pessoa real.
@@ -42,8 +43,19 @@ function useMenuPrincipal() {
   ];
 }
 
+// O tour guiado precisa ficar em volta do layout inteiro: ele destaca itens
+// do menu e o botão "?" do topo abre ele de novo.
 export default function Layout() {
+  return (
+    <TourProvider>
+      <LayoutConteudo />
+    </TourProvider>
+  );
+}
+
+function LayoutConteudo() {
   const { escritorio } = useApp();
+  const { iniciarTour } = useTour();
   const navigate = useNavigate();
   const location = useLocation();
   const params = useParams();
@@ -72,6 +84,7 @@ export default function Layout() {
                 as="div"
                 tag={`nav_${n.key}`}
                 data={{ path: n.path }}
+                data-tour={`nav-${n.key}`}
                 className="ol-nav-item"
                 onClick={() => navigate(n.path)}
                 style={{
@@ -97,6 +110,7 @@ export default function Layout() {
             <Tracked
               as="div"
               tag="nav_config"
+              data-tour="nav-config"
               onClick={() => navigate("/config")}
               className="ol-nav-item"
               style={{
@@ -157,9 +171,23 @@ export default function Layout() {
             </div>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-            <GlobalSearch />
+            <span data-tour="busca" style={{ display: "inline-flex" }}>
+              <GlobalSearch />
+            </span>
+            <Tracked
+              as="button"
+              type="button"
+              tag="tour_abrir_ajuda"
+              onClick={() => iniciarTour("botao_ajuda")}
+              title="Ver o tour do sistema"
+              aria-label="Ver o tour do sistema"
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: 6, borderRadius: 7, color: "#8A929E" }}
+              className="ol-ajuda"
+            >
+              <CircleHelp size={18} />
+            </Tracked>
             {isMobile && (
-              <Tracked as="div" tag="nav_config_mobile" onClick={() => navigate("/config")} style={{ padding: 6, cursor: "pointer", color: "#3C4453" }}>
+              <Tracked as="div" tag="nav_config_mobile" data-tour="nav-config" onClick={() => navigate("/config")} style={{ padding: 6, cursor: "pointer", color: "#3C4453" }}>
                 <Settings size={19} />
               </Tracked>
             )}
@@ -189,6 +217,7 @@ export default function Layout() {
               <Tracked
                 as="div"
                 tag="acao_principal_topbar"
+                data-tour="acao-principal"
                 data={{ path: meta.acaoPrincipal.path }}
                 className="ol-btn-primary"
                 onClick={() => navigate(meta.acaoPrincipal.path)}
@@ -224,6 +253,7 @@ export default function Layout() {
                 as="div"
                 tag={`tab_${n.key}`}
                 data={{ path: n.path }}
+                data-tour={`nav-${n.key}`}
                 onClick={() => navigate(n.path)}
                 style={{
                   flex: 1,
