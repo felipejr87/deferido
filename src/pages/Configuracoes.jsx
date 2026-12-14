@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { Page, Card } from "../components/ui.jsx";
 import { Tracked } from "../components/Tracked.jsx";
 import { useFeatures } from "../context/FeatureContext.jsx";
+import { useTour } from "../components/TourGuiado.jsx";
 
 // Simplificação radical de navegação (Passo 2): tudo que não é trabalho do
 // dia a dia mora aqui, atrás da engrenagem — não some, só sai do caminho.
@@ -13,6 +14,10 @@ const SECOES = [
       { label: "Catálogo de serviços", path: "/servicos", descricao: "O que você vende, por quanto e o que exige" },
       { label: "Equipe", path: "/usuarios", flag: "a_usuarios", descricao: "Quem tem acesso e o que cada um pode fazer" },
     ],
+  },
+  {
+    titulo: "Ajuda",
+    itens: [{ label: "Rever o tour do sistema", acao: "tour", descricao: "Um passeio de um minuto pelas telas principais" }],
   },
   {
     titulo: "Comunicação",
@@ -58,6 +63,7 @@ const SECOES = [
 export default function Configuracoes() {
   const navigate = useNavigate();
   const { flags } = useFeatures();
+  const { iniciarTour } = useTour();
 
   return (
     <Page style={{ display: "flex", flexDirection: "column", gap: 20, maxWidth: 720 }}>
@@ -71,11 +77,11 @@ export default function Configuracoes() {
             <Card style={{ padding: 0 }}>
               {itens.map((item, i) => (
                 <Tracked
-                  key={item.path}
+                  key={item.path || item.acao}
                   as="div"
                   tag="config_item"
-                  data={{ path: item.path }}
-                  onClick={() => navigate(item.path)}
+                  data={{ path: item.path || item.acao }}
+                  onClick={() => (item.acao === "tour" ? iniciarTour("configuracoes") : navigate(item.path))}
                   className="ol-row"
                   style={{
                     display: "flex",

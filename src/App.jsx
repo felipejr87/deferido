@@ -77,7 +77,7 @@ export default function App() {
           <Route path="/" element={<Navigate to="/inicio" replace />} />
           <Route path="/inicio" element={<Inicio />} />
           <Route path="/dashboard" element={<Navigate to="/relatorios" replace />} />
-          <Route path="/onboarding" element={<Navigate to="/inicio" replace />} />
+          <Route path="/onboarding" element={<Navigate to="/inicio?tour=1" replace />} />
 
           <Route path="/propostas" element={<Propostas />} />
           <Route path="/propostas/nova" element={<NovaProposta />} />
