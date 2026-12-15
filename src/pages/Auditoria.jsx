@@ -3,11 +3,11 @@ import { getAuditLog } from "../lib/analytics.js";
 import { Page, Table, Th, Row, Badge, EstadoVazio } from "../components/ui.jsx";
 
 const ACAO_COR = {
-  criou: { bg: "#EAF6EE", fg: "#1F6F4C" },
-  editou: { bg: "#EAF1FB", fg: "#0A4D9E" },
-  deletou: { bg: "#FBEDEC", fg: "#A33F36" },
-  enviou: { bg: "#FDF3E3", fg: "#8A5A0B" },
-  aceitou: { bg: "#EAF6EE", fg: "#1F6F4C" },
+  criou: { bg: "var(--success-soft)", fg: "var(--success)" },
+  editou: { bg: "var(--accent-soft)", fg: "var(--accent)" },
+  deletou: { bg: "var(--danger-soft)", fg: "var(--danger)" },
+  enviou: { bg: "var(--warning-soft)", fg: "var(--warning)" },
+  aceitou: { bg: "var(--success-soft)", fg: "var(--success)" },
 };
 
 const gridCols = "150px 110px 110px minmax(220px,1fr) 130px";
@@ -23,10 +23,9 @@ export default function Auditoria() {
 
   return (
     <Page>
-      <div style={{ fontSize: 12.5, color: "#8A929E", marginBottom: 14 }}>
+      <div style={{ fontSize: 12.5, color: "var(--text-4)", marginBottom: 14 }}>
         Toda ação relevante do escritório (proposta aceita, etapa concluída, usuário desativado, dados exportados...)
-        fica registrada aqui — em serviço jurídico isso não é opcional. Nesta demo, a trilha vive no navegador; em
-        produção seria a tabela <code>auditoria</code> do Postgres.
+        fica registrada aqui, com data, hora e responsável.
       </div>
 
       {log.length === 0 ? (
@@ -40,12 +39,12 @@ export default function Auditoria() {
             <Th>Evento</Th>
             <Th>Usuário</Th>
           </Table>
-          <div style={{ background: "#fff", border: "1px solid #E4E7EC", borderTop: "none", borderRadius: "0 0 9px 9px", overflowX: "auto" }}>
+          <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderTop: "none", borderRadius: "0 0 9px 9px", overflowX: "auto" }}>
             {log.map((entry) => {
-              const cor = ACAO_COR[entry.acao] ?? { bg: "#F1F3F6", fg: "#5C6675" };
+              const cor = ACAO_COR[entry.acao] ?? { bg: "var(--surface-3)", fg: "var(--text-3)" };
               return (
                 <Row key={entry.id} cols={gridCols}>
-                  <div style={{ fontSize: 12, color: "#8A929E", fontVariantNumeric: "tabular-nums" }}>
+                  <div style={{ fontSize: 12, color: "var(--text-4)", fontVariantNumeric: "tabular-nums" }}>
                     {new Date(entry.criado_em).toLocaleString("pt-BR")}
                   </div>
                   <div style={{ fontSize: 12.5, textTransform: "capitalize" }}>{entry.entidade}</div>
@@ -54,7 +53,7 @@ export default function Auditoria() {
                       {entry.acao}
                     </Badge>
                   </div>
-                  <div style={{ fontSize: 12, color: "#6B7480", fontFamily: "monospace" }}>{entry.evento}</div>
+                  <div style={{ fontSize: 12, color: "var(--text-3)", fontFamily: "monospace" }}>{entry.evento}</div>
                   <div style={{ fontSize: 12.5 }}>{entry.usuario}</div>
                 </Row>
               );

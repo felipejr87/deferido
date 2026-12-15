@@ -26,23 +26,23 @@ export default function Servicos() {
   return (
     <div className="ol-page">
       <div style={{ marginBottom: 14 }}>
-        <Badge bg={real ? "#EAF6EE" : "#F1F3F6"} fg={real ? "#1F6F4C" : "#5C6675"}>
-          {real ? "dados do Postgres" : "dados de exemplo (offline)"}
-        </Badge>
+        {!real && (
+          <Badge bg="var(--warning-soft)" fg="var(--warning)">
+            Dados de exemplo
+          </Badge>
+        )}
       </div>
-      <div style={{ background: "#fff", border: "1px solid #E4E7EC", borderRadius: 9, overflowX: "auto" }}>
+      <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 6, overflowX: "auto" }}>
         <div
           style={{
             display: "grid",
             gridTemplateColumns: gridCols,
             gap: 12,
             padding: "11px 18px",
-            background: "#FAFBFC",
-            borderBottom: "1px solid #E4E7EC",
-            fontSize: 11,
-            color: "#8A929E",
-            letterSpacing: ".05em",
-            textTransform: "uppercase",
+            background: "var(--surface-2)",
+            borderBottom: "1px solid var(--border)",
+            fontSize: 12,
+            color: "var(--text-4)",
           }}
         >
           <div>Serviço</div>
@@ -58,7 +58,7 @@ export default function Servicos() {
         )}
         {servicos.map((s) => {
           const margemValor = s.valor - s.custo;
-          const margemCor = margemValor / s.valor < 0.5 ? "#A33F36" : "#1F6F4C";
+          const margemCor = margemValor / s.valor < 0.5 ? "var(--danger)" : "var(--success)";
           return (
             <div
               key={s.id}
@@ -67,20 +67,20 @@ export default function Servicos() {
                 gridTemplateColumns: gridCols,
                 gap: 12,
                 padding: "14px 18px",
-                borderBottom: "1px solid #EEF0F3",
+                borderBottom: "1px solid var(--border-soft)",
                 alignItems: "center",
               }}
             >
               <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                 <div style={{ fontWeight: 500 }}>{s.nome}</div>
-                <div style={{ fontSize: 12, color: "#8A929E" }}>{s.etapas}</div>
+                <div style={{ fontSize: 12, color: "var(--text-4)" }}>{s.etapas}</div>
               </div>
-              <div style={{ fontSize: 12.5, color: "#4B5563" }}>{CATS[s.cat]}</div>
-              <div style={{ fontSize: 12.5, color: "#4B5563" }}>{s.cobranca === "recorrente" ? "Mensal" : "Pontual"}</div>
+              <div style={{ fontSize: 12.5, color: "var(--text-3)" }}>{CATS[s.cat]}</div>
+              <div style={{ fontSize: 12.5, color: "var(--text-3)" }}>{s.cobranca === "recorrente" ? "Mensal" : "Pontual"}</div>
               <div style={{ textAlign: "right", fontVariantNumeric: "tabular-nums", fontWeight: 500 }}>
                 {s.cobranca === "recorrente" ? `${brl(s.valor)}/mês` : brl(s.valor)}
               </div>
-              <div style={{ textAlign: "right", fontVariantNumeric: "tabular-nums", color: "#6B7480" }}>
+              <div style={{ textAlign: "right", fontVariantNumeric: "tabular-nums", color: "var(--text-3)" }}>
                 {s.custo ? brl(s.custo) : "—"}
               </div>
               <div style={{ textAlign: "right", fontVariantNumeric: "tabular-nums", fontWeight: 600, color: margemCor }}>
@@ -90,7 +90,7 @@ export default function Servicos() {
           );
         })}
       </div>
-      <div style={{ marginTop: 14, fontSize: 12.5, color: "#8A929E" }}>
+      <div style={{ marginTop: 14, fontSize: 12.5, color: "var(--text-4)" }}>
         Etapas e documentos exigidos são configurados por serviço e viram o checklist de todo processo novo desse tipo.
       </div>
     </div>

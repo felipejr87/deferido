@@ -5,6 +5,7 @@ import { FeatureProvider } from "./context/FeatureContext.jsx";
 import { AppProvider } from "./context/AppContext.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { ToastProvider } from "./context/ToastContext.jsx";
+import "@fontsource-variable/inter";
 import "./styles/global.css";
 
 createRoot(document.getElementById("root")).render(

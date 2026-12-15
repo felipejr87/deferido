@@ -14,11 +14,11 @@ export default function ModalDeclinio({ lead, onCancelar, onConfirmar }) {
   };
 
   return (
-    <div onClick={onCancelar} style={{ position: "fixed", inset: 0, background: "rgba(11,11,11,.5)", zIndex: 1300, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ width: 400, maxWidth: "92vw", background: "#fff", borderRadius: 14, padding: 22, display: "flex", flexDirection: "column", gap: 14 }}>
+    <div onClick={onCancelar} style={{ position: "fixed", inset: 0, background: "rgba(16,24,40,.5)", zIndex: 1300, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ width: 400, maxWidth: "92vw", background: "var(--surface)", borderRadius: 8, padding: 22, display: "flex", flexDirection: "column", gap: 14 }}>
         <div>
-          <div style={{ fontSize: 18, fontWeight: 800 }}>Declinar {lead.nome}</div>
-          <div style={{ fontSize: 13, color: "#6E6E6E", marginTop: 4 }}>O motivo alimenta o relatório de perdas.</div>
+          <div style={{ fontSize: 18, fontWeight: 600 }}>Declinar {lead.nome}</div>
+          <div style={{ fontSize: 13, color: "var(--text-3)", marginTop: 4 }}>O motivo alimenta o relatório de perdas.</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -31,9 +31,9 @@ export default function ModalDeclinio({ lead, onCancelar, onConfirmar }) {
               onClick={() => setMotivo(m)}
               style={{
                 padding: "12px 13px",
-                borderRadius: 9,
-                border: `1.5px solid ${motivo === m ? "#0A4D9E" : "#E2E2E2"}`,
-                background: motivo === m ? "#EAF1FB" : "#fff",
+                borderRadius: 6,
+                border: `1px solid ${motivo === m ? "var(--accent)" : "var(--border)"}`,
+                background: motivo === m ? "var(--accent-soft)" : "#fff",
                 fontSize: 13.5,
                 fontWeight: 600,
                 cursor: "pointer",
@@ -45,7 +45,7 @@ export default function ModalDeclinio({ lead, onCancelar, onConfirmar }) {
         </div>
 
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-          <Tracked as="div" tag="kanban_declinio_cancelar" onClick={onCancelar} style={{ padding: "10px 16px", borderRadius: 9, border: "1.5px solid #E2E2E2", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
+          <Tracked as="div" tag="kanban_declinio_cancelar" onClick={onCancelar} style={{ padding: "10px 16px", borderRadius: 6, border: "1px solid var(--border)", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
             Cancelar
           </Tracked>
           <Tracked
@@ -54,12 +54,12 @@ export default function ModalDeclinio({ lead, onCancelar, onConfirmar }) {
             onClick={motivo && !salvando ? confirmar : undefined}
             style={{
               padding: "10px 16px",
-              borderRadius: 9,
+              borderRadius: 6,
               fontSize: 13,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: motivo ? "pointer" : "not-allowed",
-              background: motivo ? "#0A4D9E" : "#EDEDED",
-              color: motivo ? "#fff" : "#9B9B9B",
+              background: motivo ? "var(--accent)" : "var(--border-soft)",
+              color: motivo ? "#fff" : "var(--text-4)",
             }}
           >
             {salvando ? "Movendo…" : "Mover para Perdidos"}

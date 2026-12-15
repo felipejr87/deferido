@@ -96,9 +96,11 @@ export default function Propostas() {
         Aqui ficam os orçamentos. Crie, envie por link e acompanhe se o cliente abriu. Quando ele aceita, vira processo automaticamente.
       </Explicacao>
       <div style={{ marginBottom: 14, display: "flex", flexDirection: "column", gap: 10 }}>
-        <Badge bg={real ? "#EAF6EE" : "#F1F3F6"} fg={real ? "#1F6F4C" : "#5C6675"}>
-          {real ? "dados do Postgres" : "dados de exemplo (offline)"}
-        </Badge>
+        {!real && (
+          <Badge bg="var(--warning-soft)" fg="var(--warning)">
+            Dados de exemplo
+          </Badge>
+        )}
         {feedback && <Erro titulo={feedback.titulo} motivo={feedback.motivo} acoes={feedback.acoes} />}
       </div>
       {conversaOn && (
@@ -116,39 +118,37 @@ export default function Propostas() {
           <div
             key={k.label}
             style={{
-              background: "#fff",
-              border: "1px solid #E4E7EC",
-              borderRadius: 9,
+              background: "var(--surface)",
+              border: "1px solid var(--border)",
+              borderRadius: 6,
               padding: "15px 16px",
               display: "flex",
               flexDirection: "column",
               gap: 7,
             }}
           >
-            <div style={{ fontSize: 11.5, color: "#8A929E", letterSpacing: ".04em", textTransform: "uppercase" }}>
+            <div style={{ fontSize: 12.5, color: "var(--text-4)" }}>
               {k.label}
             </div>
             <div style={{ fontSize: 23, fontWeight: 600, letterSpacing: "-.02em", fontVariantNumeric: "tabular-nums" }}>
               {k.valor}
             </div>
-            <div style={{ fontSize: 12, color: "#6B7480" }}>{k.nota}</div>
+            <div style={{ fontSize: 12, color: "var(--text-3)" }}>{k.nota}</div>
           </div>
         ))}
       </div>
 
-      <div style={{ background: "#fff", border: "1px solid #E4E7EC", borderRadius: 9, overflowX: "auto" }}>
+      <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 6, overflowX: "auto" }}>
         <div
           style={{
             display: "grid",
             gridTemplateColumns: gridCols,
             gap: 12,
             padding: "11px 18px",
-            background: "#FAFBFC",
-            borderBottom: "1px solid #E4E7EC",
-            fontSize: 11,
-            color: "#8A929E",
-            letterSpacing: ".05em",
-            textTransform: "uppercase",
+            background: "var(--surface-2)",
+            borderBottom: "1px solid var(--border)",
+            fontSize: 12,
+            color: "var(--text-4)",
           }}
         >
           <div>Nº</div>
@@ -180,22 +180,22 @@ export default function Propostas() {
                 gridTemplateColumns: gridCols,
                 gap: 12,
                 padding: "14px 18px",
-                borderBottom: "1px solid #EEF0F3",
+                borderBottom: "1px solid var(--border-soft)",
                 alignItems: "center",
                 cursor: "pointer",
               }}
             >
-              <div style={{ fontVariantNumeric: "tabular-nums", color: "#6B7480", fontSize: 13 }}>{p.numero}</div>
+              <div style={{ fontVariantNumeric: "tabular-nums", color: "var(--text-3)", fontSize: 13 }}>{p.numero}</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
                 <div style={{ fontWeight: 500 }}>{p.cliente}</div>
-                <div style={{ fontSize: 12, color: "#8A929E" }}>{p.doc}</div>
+                <div style={{ fontSize: 12, color: "var(--text-4)" }}>{p.doc}</div>
               </div>
-              <div style={{ fontSize: 12.5, color: "#4B5563" }}>{p.servicos}</div>
+              <div style={{ fontSize: 12.5, color: "var(--text-3)" }}>{p.servicos}</div>
               <div style={{ textAlign: "right", fontVariantNumeric: "tabular-nums", fontWeight: 500 }}>{brl(p.total)}</div>
               <div>
                 <StatusBadge entidade="proposta" status={p.status} />
               </div>
-              <div style={{ fontSize: 12.5, color: "#8A929E", fontVariantNumeric: "tabular-nums" }}>{p.data}</div>
+              <div style={{ fontSize: 12.5, color: "var(--text-4)", fontVariantNumeric: "tabular-nums" }}>{p.data}</div>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                 {p.id && (
                   <AcaoLink tag="proposta_ver_pdf" data={{ numero: p.numero }} onClick={() => window.open(`/propostas/${p.id}/imprimir`, "_blank", "noopener")}>
@@ -237,7 +237,7 @@ function AcaoLink({ children, onClick, tag, data, muted, disabled }) {
       style={{
         fontSize: 12.5,
         fontWeight: 500,
-        color: muted ? "#98A0AC" : "#0A4D9E",
+        color: muted ? "var(--text-4)" : "var(--accent)",
         cursor: disabled ? "not-allowed" : "pointer",
         opacity: disabled ? 0.5 : 1,
       }}

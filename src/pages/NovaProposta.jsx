@@ -85,7 +85,7 @@ export default function NovaProposta() {
     track("captura_cnpj_avancado_preenchido", { socios: res.data.socios?.length ?? 0, regime: res.data.regimeProvavel });
   };
 
-  const margemCor = total > 0 && margem / total < 0.4 ? "#A33F36" : "#1F6F4C";
+  const margemCor = total > 0 && margem / total < 0.4 ? "var(--danger)" : "var(--success)";
   const parcelaTexto = parcelasNum > 1 ? `${parcelasNum}× de ${brl(total / parcelasNum)}` : "Pagamento à vista";
 
   // Abre o PDF numa aba nova (rota /propostas/:id/imprimir) depois de
@@ -180,7 +180,7 @@ export default function NovaProposta() {
   return (
     <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "minmax(0,1fr) 372px", gap: 0, alignItems: "start", minHeight: "100%" }}>
       <div style={{ minWidth: 0, padding: isMobile ? "16px 16px 24px 16px" : "24px 28px 40px 28px", display: "flex", flexDirection: "column", gap: 20 }}>
-        <div style={{ background: "#fff", border: "1px solid #E4E7EC", borderRadius: 9, padding: 18 }}>
+        <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 6, padding: 18 }}>
           <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 14 }}>Cliente</div>
           <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 12 }}>
             <Field label="Nome / razão social">
@@ -207,7 +207,7 @@ export default function NovaProposta() {
                   </SecondaryButton>
                 )}
               </div>
-              {erroCnpj && <span style={{ fontSize: 11, color: "#A33F36" }}>{erroCnpj}</span>}
+              {erroCnpj && <span style={{ fontSize: 11, color: "var(--danger)" }}>{erroCnpj}</span>}
             </Field>
             <Field label="WhatsApp">
               <TrackedInput
@@ -239,39 +239,39 @@ export default function NovaProposta() {
                 />
                 {cnaeSugerido && (
                   <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                    <span style={{ fontSize: 12, fontFamily: "monospace", color: "#6B7480" }}>{cnaeSugerido.codigo}</span>
+                    <span style={{ fontSize: 12, fontFamily: "monospace", color: "var(--text-3)" }}>{cnaeSugerido.codigo}</span>
                     <span style={{ fontSize: 12.5 }}>{cnaeSugerido.descricao}</span>
                     {cnaeSugerido.permitidoMei ? (
-                      <Badge bg="#EAF6EE" fg="#1F6F4C">permitido MEI</Badge>
+                      <Badge bg="var(--success-soft)" fg="var(--success)">permitido MEI</Badge>
                     ) : (
-                      <Badge bg="#FBEDEC" fg="#A33F36">não permitido MEI</Badge>
+                      <Badge bg="var(--danger-soft)" fg="var(--danger)">não permitido MEI</Badge>
                     )}
                   </div>
                 )}
                 {!cnaeSugerido && atividade.trim().length > 2 && (
-                  <div style={{ marginTop: 6, fontSize: 11.5, color: "#98A0AC" }}>Nenhum CNAE do recorte casou com esse termo — busque em Consulta de CNAE.</div>
+                  <div style={{ marginTop: 6, fontSize: 11.5, color: "var(--text-4)" }}>Nenhum CNAE do recorte casou com esse termo — busque em Consulta de CNAE.</div>
                 )}
               </Field>
             )}
           </div>
 
           {dadosCnpj && (
-            <div style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid #EEF0F3", display: "flex", flexDirection: "column", gap: 8 }}>
-              <div style={{ fontSize: 11, color: "#8A929E", letterSpacing: ".05em", textTransform: "uppercase" }}>
+            <div style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid var(--border-soft)", display: "flex", flexDirection: "column", gap: 8 }}>
+              <div style={{ fontSize: 12, color: "var(--text-4)" }}>
                 Preenchido automaticamente pela Receita (BrasilAPI)
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                <Badge bg="#EAF1FB" fg="#0A4D9E">{dadosCnpj.situacao}</Badge>
-                {dadosCnpj.cnaePrincipal && <Badge bg="#F1F3F6" fg="#5C6675">{dadosCnpj.cnaeCodigo} · {dadosCnpj.cnaePrincipal}</Badge>}
-                <Badge bg="#F1F3F6" fg="#5C6675">regime provável: {dadosCnpj.regimeProvavel}</Badge>
+                <Badge bg="var(--accent-soft)" fg="var(--accent)">{dadosCnpj.situacao}</Badge>
+                {dadosCnpj.cnaePrincipal && <Badge bg="var(--surface-3)" fg="var(--text-3)">{dadosCnpj.cnaeCodigo} · {dadosCnpj.cnaePrincipal}</Badge>}
+                <Badge bg="var(--surface-3)" fg="var(--text-3)">regime provável: {dadosCnpj.regimeProvavel}</Badge>
               </div>
               {dadosCnpj.socios?.length > 0 && (
-                <div style={{ fontSize: 12.5, color: "#4B5563" }}>
+                <div style={{ fontSize: 12.5, color: "var(--text-3)" }}>
                   Sócios: {dadosCnpj.socios.map((s) => s.nome).join(", ")}
                 </div>
               )}
               {dadosCnpj.endereco?.logradouro && (
-                <div style={{ fontSize: 12.5, color: "#4B5563" }}>
+                <div style={{ fontSize: 12.5, color: "var(--text-3)" }}>
                   {dadosCnpj.endereco.logradouro}, {dadosCnpj.endereco.numero} — {dadosCnpj.endereco.municipio}/{dadosCnpj.endereco.uf}
                 </div>
               )}
@@ -279,10 +279,10 @@ export default function NovaProposta() {
           )}
         </div>
 
-        <div style={{ background: "#fff", border: "1px solid #E4E7EC", borderRadius: 9, padding: 18 }}>
+        <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 6, padding: 18 }}>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 14 }}>
             <div style={{ fontSize: 13, fontWeight: 600 }}>Catálogo de serviços</div>
-            <div style={{ fontSize: 12, color: "#8A929E" }}>
+            <div style={{ fontSize: 12, color: "var(--text-4)" }}>
               {catalogo.carregando ? "Carregando…" : "Clique para adicionar à proposta"}
             </div>
           </div>
@@ -298,8 +298,8 @@ export default function NovaProposta() {
                   className="ol-catalogo-card"
                   onClick={() => addItem(s.id)}
                   style={{
-                    border: "1px solid #E4E7EC",
-                    borderRadius: 8,
+                    border: "1px solid var(--border)",
+                    borderRadius: 6,
                     padding: "12px 13px",
                     cursor: "pointer",
                     display: "flex",
@@ -310,25 +310,23 @@ export default function NovaProposta() {
                   <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
                     <span
                       style={{
-                        fontSize: 10.5,
-                        letterSpacing: ".05em",
-                        textTransform: "uppercase",
-                        color: "#6B7480",
-                        background: "#F1F3F6",
+                        fontSize: 12,
+                        color: "var(--text-3)",
+                        background: "var(--surface-3)",
                         padding: "2px 7px",
                         borderRadius: 4,
                       }}
                     >
                       {CATS[s.cat]}
                     </span>
-                    <span style={{ fontSize: 10.5, color: "#8A929E" }}>{s.prazo ? `${s.prazo} dias` : "recorrente"}</span>
+                    <span style={{ fontSize: 10.5, color: "var(--text-4)" }}>{s.prazo ? `${s.prazo} dias` : "recorrente"}</span>
                   </div>
                   <div style={{ fontSize: 13.5, fontWeight: 500 }}>{s.nome}</div>
                   <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
                     <span style={{ fontVariantNumeric: "tabular-nums", fontSize: 14, fontWeight: 600 }}>
                       {s.cobranca === "recorrente" ? `${brl(s.valor)}/mês` : brl(s.valor)}
                     </span>
-                    <span style={{ fontSize: 11.5, color: "#8A929E" }}>
+                    <span style={{ fontSize: 11.5, color: "var(--text-4)" }}>
                       {s.custo ? `margem ${brl(margemS)}` : "sem custo externo"}
                     </span>
                   </div>
@@ -341,9 +339,9 @@ export default function NovaProposta() {
 
       <div
         style={{
-          borderLeft: isMobile ? "none" : "1px solid #E4E7EC",
-          borderTop: isMobile ? "1px solid #E4E7EC" : "none",
-          background: "#fff",
+          borderLeft: isMobile ? "none" : "1px solid var(--border)",
+          borderTop: isMobile ? "1px solid var(--border)" : "none",
+          background: "var(--surface)",
           padding: isMobile ? "20px 16px 32px 16px" : "24px 24px 40px 24px",
           minHeight: "100%",
           display: "flex",
@@ -353,12 +351,12 @@ export default function NovaProposta() {
       >
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
           <div style={{ fontSize: 13, fontWeight: 600 }}>{salvo?.ok ? `Proposta ${salvo.numero}` : "Nova proposta"}</div>
-          {estadoAutoSave !== "ocioso" ? <IndicadorSalvamento estado={estadoAutoSave} /> : <div style={{ fontSize: 11.5, color: "#8A929E" }}>Rascunho</div>}
+          {estadoAutoSave !== "ocioso" ? <IndicadorSalvamento estado={estadoAutoSave} /> : <div style={{ fontSize: 11.5, color: "var(--text-4)" }}>Rascunho</div>}
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
           {linhas.map((l) => (
-            <div key={l.id} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "11px 0", borderBottom: "1px solid #EEF0F3" }}>
+            <div key={l.id} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "11px 0", borderBottom: "1px solid var(--border-soft)" }}>
               <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3 }}>
                 <div style={{ fontSize: 13, fontWeight: 500 }}>{l.servico.nome}</div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -385,7 +383,7 @@ export default function NovaProposta() {
                   >
                     +
                   </Tracked>
-                  <div style={{ fontSize: 12, color: "#8A929E" }}>× {brl(l.servico.valor)}</div>
+                  <div style={{ fontSize: 12, color: "var(--text-4)" }}>× {brl(l.servico.valor)}</div>
                 </div>
               </div>
               <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
@@ -396,7 +394,7 @@ export default function NovaProposta() {
                   data={{ servico_id: l.id }}
                   className="ol-remover"
                   onClick={() => removeItem(l.id)}
-                  style={{ fontSize: 11.5, color: "#98A0AC", cursor: "pointer" }}
+                  style={{ fontSize: 11.5, color: "var(--text-4)", cursor: "pointer" }}
                 >
                   remover
                 </Tracked>
@@ -406,7 +404,7 @@ export default function NovaProposta() {
         </div>
 
         {linhas.length === 0 && (
-          <div style={{ border: "1px dashed #DDE1E7", borderRadius: 8, padding: "22px 14px", textAlign: "center", fontSize: 12.5, color: "#98A0AC" }}>
+          <div style={{ border: "1px dashed var(--border)", borderRadius: 6, padding: "22px 14px", textAlign: "center", fontSize: 12.5, color: "var(--text-4)" }}>
             Nenhum serviço adicionado
           </div>
         )}
@@ -414,25 +412,25 @@ export default function NovaProposta() {
         <div style={{ display: "flex", flexDirection: "column", gap: 9, paddingTop: 4 }}>
           <Row label="Subtotal" value={brl(subtotal)} />
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, fontSize: 13 }}>
-            <span style={{ color: "#6B7480" }}>Desconto</span>
+            <span style={{ color: "var(--text-3)" }}>Desconto</span>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <span style={{ color: "#98A0AC", fontSize: 12.5 }}>R$</span>
+              <span style={{ color: "var(--text-4)", fontSize: 12.5 }}>R$</span>
               <TrackedInput
                 tag="desconto_input"
                 className="ol-input"
-                style={{ width: 78, padding: "6px 9px", border: "1px solid #DDE1E7", borderRadius: 6, textAlign: "right", outline: "none", fontSize: 13, fontVariantNumeric: "tabular-nums" }}
+                style={{ width: 78, padding: "6px 9px", border: "1px solid var(--border)", borderRadius: 6, textAlign: "right", outline: "none", fontSize: 13, fontVariantNumeric: "tabular-nums" }}
                 value={desconto}
                 onChange={(e) => setDesconto(e.target.value)}
               />
             </div>
           </div>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, fontSize: 13 }}>
-            <span style={{ color: "#6B7480" }}>Pagamento</span>
+            <span style={{ color: "var(--text-3)" }}>Pagamento</span>
             <TrackedInput
               as="select"
               tag="parcelas_select"
               className="ol-select"
-              style={{ padding: "6px 9px", border: "1px solid #DDE1E7", borderRadius: 6, background: "#fff", outline: "none", fontSize: 13 }}
+              style={{ padding: "6px 9px", border: "1px solid var(--border)", borderRadius: 6, background: "var(--surface)", outline: "none", fontSize: 13 }}
               value={parcelas}
               onChange={(e) => setParcelas(e.target.value)}
             >
@@ -443,18 +441,18 @@ export default function NovaProposta() {
               ))}
             </TrackedInput>
           </div>
-          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", paddingTop: 11, borderTop: "1px solid #E4E7EC" }}>
+          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", paddingTop: 11, borderTop: "1px solid var(--border)" }}>
             <span style={{ fontSize: 13, fontWeight: 600 }}>Total</span>
             <span style={{ fontSize: 22, fontWeight: 600, letterSpacing: "-.02em", fontVariantNumeric: "tabular-nums" }}>{brl(total)}</span>
           </div>
-          <div style={{ textAlign: "right", fontSize: 12, color: "#8A929E", fontVariantNumeric: "tabular-nums" }}>{parcelaTexto}</div>
+          <div style={{ textAlign: "right", fontSize: 12, color: "var(--text-4)", fontVariantNumeric: "tabular-nums" }}>{parcelaTexto}</div>
         </div>
 
         {mostrarMargem && (
-          <div style={{ background: "#F7F8FA", border: "1px solid #E9ECF0", borderRadius: 8, padding: "12px 13px", display: "flex", flexDirection: "column", gap: 6 }}>
-            <div style={{ fontSize: 11, color: "#8A929E", letterSpacing: ".05em", textTransform: "uppercase" }}>Margem estimada</div>
+          <div style={{ background: "var(--surface-2)", border: "1px solid #E9ECF0", borderRadius: 6, padding: "12px 13px", display: "flex", flexDirection: "column", gap: 6 }}>
+            <div style={{ fontSize: 12, color: "var(--text-4)" }}>Margem estimada</div>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
-              <span style={{ fontSize: 12.5, color: "#6B7480" }}>Custos de terceiros</span>
+              <span style={{ fontSize: 12.5, color: "var(--text-3)" }}>Custos de terceiros</span>
               <span style={{ fontSize: 12.5, fontVariantNumeric: "tabular-nums" }}>− {brl(custos)}</span>
             </div>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
@@ -471,7 +469,7 @@ export default function NovaProposta() {
               tag="enviar_whatsapp"
               className="ol-btn-primary"
               onClick={enviarWhatsapp}
-              style={{ padding: 11, borderRadius: 7, background: escritorio.corPrimaria, color: "#fff", textAlign: "center", fontSize: 13, fontWeight: 500, cursor: "pointer" }}
+              style={{ padding: 11, borderRadius: 6, background: "var(--accent)", color: "#fff", textAlign: "center", fontSize: 13, fontWeight: 500, cursor: "pointer" }}
             >
               Enviar por WhatsApp
             </Tracked>
@@ -482,7 +480,7 @@ export default function NovaProposta() {
               tag="salvar_rascunho"
               className="ol-btn-secondary"
               onClick={salvarRascunho}
-              style={{ padding: 10, border: "1px solid #DDE1E7", borderRadius: 7, textAlign: "center", fontSize: 12.5, cursor: "pointer", color: "#3C4453" }}
+              style={{ padding: 10, border: "1px solid var(--border)", borderRadius: 6, textAlign: "center", fontSize: 12.5, cursor: "pointer", color: "var(--text-2)" }}
             >
               {salvando ? "Salvando…" : "Salvar rascunho"}
             </Tracked>
@@ -492,18 +490,18 @@ export default function NovaProposta() {
                 tag="baixar_pdf"
                 className="ol-btn-secondary"
                 onClick={abrirPdf}
-                style={{ padding: 10, border: "1px solid #DDE1E7", borderRadius: 7, textAlign: "center", fontSize: 12.5, cursor: "pointer" }}
+                style={{ padding: 10, border: "1px solid var(--border)", borderRadius: 6, textAlign: "center", fontSize: 12.5, cursor: "pointer" }}
               >
                 Baixar PDF
               </Tracked>
             )}
           </div>
           {salvo && (
-            <div style={{ fontSize: 12, color: salvo.ok ? "#1F6F4C" : "#A33F36", background: salvo.ok ? "#EAF6EE" : "#FBEDEC", borderRadius: 8, padding: "8px 10px" }}>
+            <div style={{ fontSize: 12, color: salvo.ok ? "var(--success)" : "var(--danger)", background: salvo.ok ? "var(--success-soft)" : "var(--danger-soft)", borderRadius: 6, padding: "8px 10px" }}>
               {salvo.ok ? (
                 <>
                   Proposta {salvo.numero} salva.{" "}
-                  <a href={`/propostas/${salvo.id}/imprimir`} target="_blank" rel="noopener" style={{ color: "#1F6F4C", fontWeight: 600 }}>
+                  <a href={`/propostas/${salvo.id}/imprimir`} target="_blank" rel="noopener" style={{ color: "var(--success)", fontWeight: 600 }}>
                     Ver PDF
                   </a>
                 </>
@@ -521,9 +519,9 @@ export default function NovaProposta() {
 function Field({ label, hint, children }) {
   return (
     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <span style={{ fontSize: 11.5, color: "#6B7480", letterSpacing: ".03em", textTransform: "uppercase" }}>{label}</span>
+      <span style={{ fontSize: 12.5, color: "var(--text-3)" }}>{label}</span>
       {children}
-      {hint && <span style={{ fontSize: 11, color: "#98A0AC", fontWeight: 400, textTransform: "none", letterSpacing: 0 }}>{hint}</span>}
+      {hint && <span style={{ fontSize: 11, color: "var(--text-4)", fontWeight: 400, textTransform: "none", letterSpacing: 0 }}>{hint}</span>}
     </label>
   );
 }
@@ -531,7 +529,7 @@ function Field({ label, hint, children }) {
 function Row({ label, value }) {
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 13 }}>
-      <span style={{ color: "#6B7480" }}>{label}</span>
+      <span style={{ color: "var(--text-3)" }}>{label}</span>
       <span style={{ fontVariantNumeric: "tabular-nums" }}>{value}</span>
     </div>
   );
@@ -539,9 +537,9 @@ function Row({ label, value }) {
 
 const inputStyle = {
   padding: "9px 11px",
-  border: "1px solid #DDE1E7",
+  border: "1px solid var(--border)",
   borderRadius: 6,
-  background: "#fff",
+  background: "var(--surface)",
   outline: "none",
   fontSize: 13.5,
 };
@@ -549,12 +547,12 @@ const inputStyle = {
 const stepperStyle = {
   width: 20,
   height: 20,
-  border: "1px solid #DDE1E7",
+  border: "1px solid var(--border)",
   borderRadius: 4,
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
   cursor: "pointer",
   fontSize: 13,
-  color: "#6B7480",
+  color: "var(--text-3)",
 };

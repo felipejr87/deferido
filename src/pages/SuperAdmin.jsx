@@ -7,10 +7,10 @@ import { useToast } from "../context/ToastContext.jsx";
 import { track } from "../lib/analytics.js";
 
 const STATUS_UI = {
-  ativo: { bg: "#EAF6EE", fg: "#1F6F4C" },
-  trial: { bg: "#EAF1FB", fg: "#0A4D9E" },
-  inadimplente: { bg: "#FBEDEC", fg: "#A33F36" },
-  suspenso: { bg: "#F1F3F6", fg: "#5C6675" },
+  ativo: { bg: "var(--success-soft)", fg: "var(--success)" },
+  trial: { bg: "var(--accent-soft)", fg: "var(--accent)" },
+  inadimplente: { bg: "var(--danger-soft)", fg: "var(--danger)" },
+  suspenso: { bg: "var(--surface-3)", fg: "var(--text-3)" },
 };
 
 const gridCols = "minmax(180px,1.5fr) 110px 90px 120px 110px 130px 100px";
@@ -44,7 +44,7 @@ export default function SuperAdmin() {
 
   return (
     <Page>
-      <div style={{ fontSize: 12.5, color: "#8A929E", marginBottom: 16 }}>
+      <div style={{ fontSize: 12.5, color: "var(--text-4)", marginBottom: 16 }}>
         Visão do dono do SaaS — só existe se a Open Legaliza decidir vender o sistema para outros escritórios (Fase 7,
         desligada por padrão). "Entrar como" troca o nome do escritório ativo, sem apagar sessão real.
       </div>
@@ -57,14 +57,14 @@ export default function SuperAdmin() {
         <Th>Desde</Th>
         <Th right>Ação</Th>
       </Table>
-      <div style={{ background: "#fff", border: "1px solid #E4E7EC", borderTop: "none", borderRadius: "0 0 9px 9px", overflowX: "auto" }}>
+      <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderTop: "none", borderRadius: "0 0 9px 9px", overflowX: "auto" }}>
         {escritorios.map((e) => {
           const st = STATUS_UI[e.status];
           const plano = PLANOS.find((p) => p.id === e.plano);
           return (
             <Row key={e.id} cols={gridCols}>
               <div style={{ fontWeight: 500 }}>{e.nome}</div>
-              <div style={{ fontSize: 12.5, color: "#4B5563" }}>{plano?.nome}</div>
+              <div style={{ fontSize: 12.5, color: "var(--text-3)" }}>{plano?.nome}</div>
               <div style={{ fontSize: 12.5, fontVariantNumeric: "tabular-nums" }}>{e.usuarios}</div>
               <div style={{ fontSize: 12.5, fontVariantNumeric: "tabular-nums" }}>{e.processosNoMes}</div>
               <div>
@@ -72,12 +72,12 @@ export default function SuperAdmin() {
                   {e.status}
                 </Badge>
               </div>
-              <div style={{ fontSize: 12, color: "#8A929E" }}>{e.cadastradoEm}</div>
+              <div style={{ fontSize: 12, color: "var(--text-4)" }}>{e.cadastradoEm}</div>
               <div style={{ textAlign: "right", display: "flex", gap: 10, justifyContent: "flex-end" }}>
-                <Tracked as="div" tag="saas_impersonar" data={{ escritorio_id: e.id }} onClick={() => impersonar(e)} style={{ fontSize: 12, color: "#0A4D9E", cursor: "pointer" }}>
+                <Tracked as="div" tag="saas_impersonar" data={{ escritorio_id: e.id }} onClick={() => impersonar(e)} style={{ fontSize: 12, color: "var(--accent)", cursor: "pointer" }}>
                   Entrar como
                 </Tracked>
-                <Tracked as="div" tag="saas_toggle_suspenso" data={{ escritorio_id: e.id }} onClick={() => toggleSuspenso(e.id)} style={{ fontSize: 12, color: e.status === "suspenso" ? "#1F6F4C" : "#A33F36", cursor: "pointer" }}>
+                <Tracked as="div" tag="saas_toggle_suspenso" data={{ escritorio_id: e.id }} onClick={() => toggleSuspenso(e.id)} style={{ fontSize: 12, color: e.status === "suspenso" ? "var(--success)" : "var(--danger)", cursor: "pointer" }}>
                   {e.status === "suspenso" ? "Reativar" : "Suspender"}
                 </Tracked>
               </div>

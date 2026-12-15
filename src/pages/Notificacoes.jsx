@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { useState } from "react";
 import { EVENTOS_NOTIFICACAO, NOTIFICACOES_LOG_SEED } from "../data/blocoC.js";
 import { Page, Card, SectionTitle, Table, Th, Row, Badge, Field, inputStyle } from "../components/ui.jsx";
@@ -19,11 +20,11 @@ export default function Notificacoes() {
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
             <input type="checkbox" data-track="notif_email_ativo" checked={emailAtivo} onChange={(e) => { setEmailAtivo(e.target.checked); track("notif_email_ativo", { valor: e.target.checked }); }} />
-            E-mail (via Resend) — {emailAtivo ? <Badge bg="#EAF6EE" fg="#1F6F4C">ativo</Badge> : <Badge bg="#F1F3F6" fg="#5C6675">inativo</Badge>}
+            E-mail (via Resend) — {emailAtivo ? <Badge bg="var(--success-soft)" fg="var(--success)">ativo</Badge> : <Badge bg="var(--surface-3)" fg="var(--text-3)">inativo</Badge>}
           </label>
           <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
             <input type="checkbox" data-track="notif_whatsapp_ativo" checked={whatsappAtivo} onChange={(e) => { setWhatsappAtivo(e.target.checked); track("notif_whatsapp_ativo", { valor: e.target.checked }); }} />
-            WhatsApp (Z-API / Evolution / Cloud API) — <Badge bg="#F1F3F6" fg="#5C6675">requer credenciais em Integrações</Badge>
+            WhatsApp (Z-API / Evolution / Cloud API) — <Badge bg="var(--surface-3)" fg="var(--text-3)">requer credenciais em Integrações</Badge>
           </label>
           <div style={{ maxWidth: 220 }}>
             <Field label="Horário padrão de envio">
@@ -40,12 +41,12 @@ export default function Notificacoes() {
           <Th>Cliente</Th>
           <Th>Escritório</Th>
         </Table>
-        <div style={{ border: "1px solid #E4E7EC", borderTop: "none", overflowX: "auto" }}>
+        <div style={{ border: "1px solid var(--border)", borderTop: "none", overflowX: "auto" }}>
           {EVENTOS_NOTIFICACAO.map((e) => (
             <Row key={e.evento} cols={gridColsMatrix}>
               <div style={{ fontSize: 13 }}>{e.label}</div>
-              <div>{e.cliente ? "✅" : "—"}</div>
-              <div>{e.escritorio ? "✅" : "—"}</div>
+              <div>{e.cliente ? <Check size={16} style={{ color: "var(--success)" }} aria-label="Sim" /> : <span style={{ color: "var(--text-4)" }}>—</span>}</div>
+              <div>{e.escritorio ? <Check size={16} style={{ color: "var(--success)" }} aria-label="Sim" /> : <span style={{ color: "var(--text-4)" }}>—</span>}</div>
             </Row>
           ))}
         </div>
@@ -60,18 +61,18 @@ export default function Notificacoes() {
           <Th>Status</Th>
           <Th>Quando</Th>
         </Table>
-        <div style={{ border: "1px solid #E4E7EC", borderTop: "none", overflowX: "auto" }}>
+        <div style={{ border: "1px solid var(--border)", borderTop: "none", overflowX: "auto" }}>
           {NOTIFICACOES_LOG_SEED.map((n) => (
             <Row key={n.id} cols={gridColsLog}>
               <div style={{ fontSize: 12.5 }}>{n.destinatario}</div>
               <div style={{ fontSize: 12.5, textTransform: "capitalize" }}>{n.canal}</div>
-              <div style={{ fontSize: 12, color: "#6B7480", fontFamily: "monospace" }}>{n.evento}</div>
+              <div style={{ fontSize: 12, color: "var(--text-3)", fontFamily: "monospace" }}>{n.evento}</div>
               <div>
-                <Badge bg={n.status === "enviado" ? "#EAF6EE" : "#FBEDEC"} fg={n.status === "enviado" ? "#1F6F4C" : "#A33F36"}>
+                <Badge bg={n.status === "enviado" ? "var(--success-soft)" : "var(--danger-soft)"} fg={n.status === "enviado" ? "var(--success)" : "var(--danger)"}>
                   {n.status}
                 </Badge>
               </div>
-              <div style={{ fontSize: 12, color: "#8A929E" }}>{n.enviadoEm}</div>
+              <div style={{ fontSize: 12, color: "var(--text-4)" }}>{n.enviadoEm}</div>
             </Row>
           ))}
         </div>

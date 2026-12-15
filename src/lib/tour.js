@@ -22,7 +22,7 @@ export const PASSOS_TOUR = [
     id: "hoje",
     alvo: "nav-inicio",
     rota: "/inicio",
-    titulo: "Hoje: o que precisa de você",
+    titulo: "Painel: o que precisa de você",
     texto:
       "Comece o dia por aqui. Prazos vencendo, exigências do órgão, documentos parados e propostas sem resposta aparecem em ordem de urgência.",
   },
@@ -53,7 +53,7 @@ export const PASSOS_TOUR = [
     id: "dinheiro",
     alvo: "nav-financeiro",
     rota: "/financeiro",
-    titulo: "Dinheiro",
+    titulo: "Financeiro",
     texto: "O que você tem a receber, o que já entrou e o que está atrasado.",
   },
   {

@@ -42,7 +42,7 @@ export default function Usuarios() {
   return (
     <Page>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-        <div style={{ fontSize: 12.5, color: "#8A929E" }}>
+        <div style={{ fontSize: 12.5, color: "var(--text-4)" }}>
           Convite por e-mail com link de ativação. Desativar preserva o histórico — nunca deleta.
         </div>
         {convidando ? (
@@ -86,19 +86,19 @@ export default function Usuarios() {
         <Th>Último acesso</Th>
         <Th right>Ação</Th>
       </Table>
-      <div style={{ background: "#fff", border: "1px solid #E4E7EC", borderTop: "none", borderRadius: "0 0 9px 9px", overflowX: "auto" }}>
+      <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderTop: "none", borderRadius: "0 0 9px 9px", overflowX: "auto" }}>
         {usuarios.map((u) => (
           <Row key={u.id} cols={gridCols}>
             <div style={{ fontWeight: 500, opacity: u.ativo ? 1 : 0.5 }}>{u.nome}</div>
-            <div style={{ fontSize: 12.5, color: "#4B5563", opacity: u.ativo ? 1 : 0.5 }}>{u.email}</div>
+            <div style={{ fontSize: 12.5, color: "var(--text-3)", opacity: u.ativo ? 1 : 0.5 }}>{u.email}</div>
             <div>
-              <Badge bg="#EAF1FB" fg="#0A4D9E">
+              <Badge bg="var(--accent-soft)" fg="var(--accent)">
                 {PAPEL_PERMISSOES[u.papel].label}
               </Badge>
             </div>
-            <div style={{ fontSize: 12, color: "#8A929E" }}>{u.ultimoAcesso}</div>
+            <div style={{ fontSize: 12, color: "var(--text-4)" }}>{u.ultimoAcesso}</div>
             <div style={{ textAlign: "right" }}>
-              <Tracked as="div" tag="usuario_toggle_ativo" data={{ usuario_id: u.id }} onClick={() => toggleAtivo(u.id)} style={{ fontSize: 12, cursor: "pointer", color: u.ativo ? "#A33F36" : "#1F6F4C" }}>
+              <Tracked as="div" tag="usuario_toggle_ativo" data={{ usuario_id: u.id }} onClick={() => toggleAtivo(u.id)} style={{ fontSize: 12, cursor: "pointer", color: u.ativo ? "var(--danger)" : "var(--success)" }}>
                 {u.ativo ? "Desativar" : "Reativar"}
               </Tracked>
             </div>
@@ -110,7 +110,7 @@ export default function Usuarios() {
         {Object.entries(PAPEL_PERMISSOES).map(([k, v]) => (
           <Card key={k}>
             <div style={{ fontWeight: 600, marginBottom: 4 }}>{v.label}</div>
-            <div style={{ fontSize: 12.5, color: "#6B7480" }}>{v.descricao}</div>
+            <div style={{ fontSize: 12.5, color: "var(--text-3)" }}>{v.descricao}</div>
           </Card>
         ))}
       </div>

@@ -24,7 +24,7 @@ export default function TemplatesMensagem() {
 
   return (
     <Page style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ fontSize: 12.5, color: "#8A929E" }}>
+      <div style={{ fontSize: 12.5, color: "var(--text-4)" }}>
         O escritório edita os textos das notificações sem depender de desenvolvedor. Variáveis como{" "}
         <code>{"{{cliente_nome}}"}</code>, <code>{"{{link}}"}</code> são substituídas no envio.
       </div>
@@ -34,14 +34,14 @@ export default function TemplatesMensagem() {
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <span style={{ fontSize: 13, fontWeight: 600, fontFamily: "monospace" }}>{t.evento}</span>
-              <Badge bg="#F1F3F6" fg="#5C6675">
+              <Badge bg="var(--surface-3)" fg="var(--text-3)">
                 {t.canal}
               </Badge>
-              <Badge bg={t.ativo ? "#EAF6EE" : "#F1F3F6"} fg={t.ativo ? "#1F6F4C" : "#98A0AC"}>
+              <Badge bg={t.ativo ? "var(--success-soft)" : "var(--surface-3)"} fg={t.ativo ? "var(--success)" : "var(--text-4)"}>
                 {t.ativo ? "ativo" : "inativo"}
               </Badge>
             </div>
-            <Tracked as="div" tag="template_toggle_ativo" data={{ template_id: t.id }} onClick={() => toggleAtivo(t.id)} style={{ fontSize: 12, color: "#0A4D9E", cursor: "pointer" }}>
+            <Tracked as="div" tag="template_toggle_ativo" data={{ template_id: t.id }} onClick={() => toggleAtivo(t.id)} style={{ fontSize: 12, color: "var(--accent)", cursor: "pointer" }}>
               {t.ativo ? "desativar" : "ativar"}
             </Tracked>
           </div>
@@ -54,18 +54,18 @@ export default function TemplatesMensagem() {
                 value={t.corpo}
                 onChange={(e) => atualizar(t.id, e.target.value)}
                 rows={3}
-                style={{ width: "100%", padding: 10, border: "1px solid #DDE1E7", borderRadius: 6, fontSize: 13, fontFamily: "inherit", resize: "vertical" }}
+                style={{ width: "100%", padding: 10, border: "1px solid var(--border)", borderRadius: 6, fontSize: 13, fontFamily: "inherit", resize: "vertical" }}
               />
               <div style={{ marginTop: 8 }}>
-                <Tracked as="div" tag="template_salvar" data={{ template_id: t.id }} onClick={() => salvar(t.id)} className="ol-btn-primary" style={{ display: "inline-block", padding: "8px 14px", borderRadius: 6, background: "#0A4D9E", color: "#fff", fontSize: 12.5, cursor: "pointer" }}>
+                <Tracked as="div" tag="template_salvar" data={{ template_id: t.id }} onClick={() => salvar(t.id)} className="ol-btn-primary" style={{ display: "inline-block", padding: "8px 14px", borderRadius: 6, background: "var(--accent)", color: "#fff", fontSize: 12.5, cursor: "pointer" }}>
                   Salvar
                 </Tracked>
               </div>
             </>
           ) : (
-            <div onDoubleClick={() => setEditandoId(t.id)} style={{ fontSize: 13, color: "#3C4453", lineHeight: 1.5, cursor: "text" }}>
+            <div onDoubleClick={() => setEditandoId(t.id)} style={{ fontSize: 13, color: "var(--text-2)", lineHeight: 1.5, cursor: "text" }}>
               {t.corpo}
-              <Tracked as="div" tag="template_editar" data={{ template_id: t.id }} onClick={() => setEditandoId(t.id)} style={{ fontSize: 11.5, color: "#0A4D9E", cursor: "pointer", marginTop: 6 }}>
+              <Tracked as="div" tag="template_editar" data={{ template_id: t.id }} onClick={() => setEditandoId(t.id)} style={{ fontSize: 11.5, color: "var(--accent)", cursor: "pointer", marginTop: 6 }}>
                 editar
               </Tracked>
             </div>

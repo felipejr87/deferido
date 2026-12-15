@@ -31,10 +31,10 @@ import {
   TIPO_CONFERENCIA,
 } from "../lib/processo.js";
 
-const VERDE = "#1F6F4C";
-const VERMELHO = "#A33F36";
-const CINZA = "#8A929E";
-const CARD = { background: "#fff", border: "1px solid #E4E7EC", borderRadius: 9, padding: 18 };
+const VERDE = "var(--success)";
+const VERMELHO = "var(--danger)";
+const CINZA = "var(--text-4)";
+const CARD = { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 6, padding: 18 };
 
 function abrir(url) {
   window.open(url, "_blank", "noopener");
@@ -178,13 +178,13 @@ export function ProcessoTela({ numero, proc, setProc, erro }) {
     <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "minmax(0,1fr) 356px", alignItems: "start", minHeight: "100%" }}>
       <div style={{ minWidth: 0, padding: isMobile ? "16px 16px 24px 16px" : "24px 28px 40px 28px", display: "flex", flexDirection: "column", gap: 20 }}>
         {proc.demo && (
-          <div style={{ fontSize: 12, color: "#8A5A0B", background: "#FDF3E3", borderRadius: 7, padding: "8px 12px" }}>
+          <div style={{ fontSize: 12, color: "var(--warning)", background: "var(--warning-soft)", borderRadius: 6, padding: "8px 12px" }}>
             Processo de demonstração. Com o banco ligado, esta tela mostra os processos reais.
           </div>
         )}
         <ProximoPasso agora={proximo.agora} desde={proximo.desde} acao={proximo.acao} />
 
-        {aviso && <PainelAviso aviso={aviso} telefone={telefoneCliente} cor={escritorio.corPrimaria} onFechar={() => setAviso(null)} onEnviar={enviarAviso} />}
+        {aviso && <PainelAviso aviso={aviso} telefone={telefoneCliente} cor={"var(--accent)"} onFechar={() => setAviso(null)} onEnviar={enviarAviso} />}
 
         <div style={{ ...CARD, display: "flex", flexDirection: "column", gap: 16 }}>
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
@@ -204,12 +204,12 @@ export function ProcessoTela({ numero, proc, setProc, erro }) {
               )}
             </div>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 14, paddingTop: 14, borderTop: "1px solid #EEF0F3" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 14, paddingTop: 14, borderTop: "1px solid var(--border-soft)" }}>
             <Campo label="Situação">
               <select
                 value={proc.status}
                 onChange={(e) => mudarCampos({ status: e.target.value }, `Situação: ${NOMES_STATUS[e.target.value]}.`)}
-                style={{ fontSize: 13, border: "1px solid #DDE1E7", borderRadius: 6, padding: "4px 6px", background: "#fff" }}
+                style={{ fontSize: 13, border: "1px solid var(--border)", borderRadius: 6, padding: "4px 6px", background: "var(--surface)" }}
               >
                 {Object.entries(NOMES_STATUS).map(([k, v]) => (
                   <option key={k} value={k}>{v}</option>
@@ -231,25 +231,25 @@ export function ProcessoTela({ numero, proc, setProc, erro }) {
 
         <div style={CARD}>
           <Cabecalho titulo="Etapas" detalhe={`${sit.feitas} de ${sit.total} concluídas`} />
-          <div style={{ height: 4, borderRadius: 3, background: "#EDEFF3", overflow: "hidden", marginBottom: 14 }}>
-            <div style={{ height: "100%", background: escritorio.corPrimaria, width: `${sit.progresso}%` }} />
+          <div style={{ height: 4, borderRadius: 3, background: "var(--border-soft)", overflow: "hidden", marginBottom: 14 }}>
+            <div style={{ height: "100%", background: "var(--accent)", width: `${sit.progresso}%` }} />
           </div>
           {sit.etapas.length === 0 && <Vazio texto="Este serviço não tem etapas cadastradas." />}
           {sit.etapas.map((e, idx) => {
             const atual = sit.atual?.id === e.id;
             return (
               <Linha key={e.id}>
-                <Caixa ok={e.concluida} destaque={atual ? escritorio.corPrimaria : null} tag="etapa_toggle" onClick={() => alternarEtapa(e)} />
+                <Caixa ok={e.concluida} destaque={atual ? "var(--accent)" : null} tag="etapa_toggle" onClick={() => alternarEtapa(e)} />
                 <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <span style={{ fontSize: 13.5, color: e.concluida ? "#6B7480" : "#14181F", textDecoration: e.concluida ? "line-through" : "none" }}>{e.nome}</span>
-                    {atual && <span style={{ fontSize: 10.5, letterSpacing: ".04em", textTransform: "uppercase", color: escritorio.corPrimaria }}>etapa atual</span>}
+                    <span style={{ fontSize: 13.5, color: e.concluida ? "var(--text-3)" : "var(--text)", textDecoration: e.concluida ? "line-through" : "none" }}>{e.nome}</span>
+                    {atual && <span style={{ fontSize: 12, color: "var(--accent)" }}>etapa atual</span>}
                   </div>
                   <div style={{ fontSize: 12, color: CINZA }}>
                     {e.concluida ? `Concluída em ${dataCurta(e.concluidaEm)}` : e.prazo ? `Prazo ${dataCurta(e.prazo)}` : "Sem prazo definido"}
                   </div>
                 </div>
-                <div style={{ fontSize: 12, color: "#B4BBC4", fontVariantNumeric: "tabular-nums" }}>{idx + 1}</div>
+                <div style={{ fontSize: 12, color: "var(--border-strong)", fontVariantNumeric: "tabular-nums" }}>{idx + 1}</div>
               </Linha>
             );
           })}
@@ -267,7 +267,7 @@ export function ProcessoTela({ numero, proc, setProc, erro }) {
               <Caixa ok={d.recebido} tag="documento_toggle" onClick={() => alternarDocumento(d)} />
               <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
                 <div style={{ fontSize: 13.5 }}>{d.nome}</div>
-                <div style={{ fontSize: 11.5, color: "#98A0AC" }}>{d.obrigatorio ? "obrigatório" : "opcional"}</div>
+                <div style={{ fontSize: 11.5, color: "var(--text-4)" }}>{d.obrigatorio ? "obrigatório" : "opcional"}</div>
               </div>
               <Selo ok={d.recebido} sim="Recebido" nao="Falta enviar" />
             </Linha>
@@ -276,14 +276,14 @@ export function ProcessoTela({ numero, proc, setProc, erro }) {
 
         <div style={CARD} data-testid="conferencia">
           <Cabecalho titulo="Conferência antes de protocolar" detalhe={`${conf.ok} de ${conf.total} ok`} />
-          <div style={{ fontSize: 12.5, color: "#4B5563", lineHeight: 1.5, marginBottom: 10 }}>
+          <div style={{ fontSize: 12.5, color: "var(--text-3)", lineHeight: 1.5, marginBottom: 10 }}>
             Os erros que mais geram exigência na Junta. Cada exigência custa dias, às vezes uma taxa nova, e é quando o cliente mais reclama.
           </div>
           {conf.auto.map((a, i) => (
             <Linha key={`a${i}`}>
-              <span style={{ width: 20, flex: "0 0 20px", textAlign: "center", color: a.ok ? VERDE : VERMELHO, fontWeight: 700 }}>{a.ok ? "✓" : "!"}</span>
-              <div style={{ flex: 1, fontSize: 13, color: a.ok ? "#14181F" : VERMELHO }}>{a.texto}</div>
-              <span style={{ fontSize: 11, color: "#98A0AC" }}>automático</span>
+              <span style={{ width: 20, flex: "0 0 20px", textAlign: "center", color: a.ok ? VERDE : VERMELHO, fontWeight: 600 }}>{a.ok ? "✓" : "!"}</span>
+              <div style={{ flex: 1, fontSize: 13, color: a.ok ? "var(--text)" : VERMELHO }}>{a.texto}</div>
+              <span style={{ fontSize: 11, color: "var(--text-4)" }}>automático</span>
             </Linha>
           ))}
           {ITENS_CONFERENCIA.map((item) => {
@@ -293,7 +293,7 @@ export function ProcessoTela({ numero, proc, setProc, erro }) {
                 <Caixa ok={ok} tag="conferencia_item" onClick={() => setMarcados((m) => (ok ? m.filter((x) => x !== item.id) : [...m, item.id]))} />
                 <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
                   <div style={{ fontSize: 13.5 }}>{item.titulo}</div>
-                  <div style={{ fontSize: 11.5, color: "#98A0AC" }}>{item.porque}</div>
+                  <div style={{ fontSize: 11.5, color: "var(--text-4)" }}>{item.porque}</div>
                 </div>
               </Linha>
             );
@@ -309,9 +309,9 @@ export function ProcessoTela({ numero, proc, setProc, erro }) {
 
       <div
         style={{
-          borderLeft: isMobile ? "none" : "1px solid #E4E7EC",
-          borderTop: isMobile ? "1px solid #E4E7EC" : "none",
-          background: "#fff",
+          borderLeft: isMobile ? "none" : "1px solid var(--border)",
+          borderTop: isMobile ? "1px solid var(--border)" : "none",
+          background: "var(--surface)",
           padding: isMobile ? "20px 16px 32px 16px" : "24px 24px 40px 24px",
           minHeight: "100%",
           display: "flex",
@@ -325,7 +325,7 @@ export function ProcessoTela({ numero, proc, setProc, erro }) {
             tag="enviar_link_acompanhamento"
             className="ol-btn-primary"
             onClick={enviarLink}
-            style={{ padding: 11, borderRadius: 7, background: escritorio.corPrimaria, color: "#fff", textAlign: "center", fontSize: 13, fontWeight: 500, cursor: "pointer" }}
+            style={{ padding: 11, borderRadius: 6, background: "var(--accent)", color: "#fff", textAlign: "center", fontSize: 13, fontWeight: 500, cursor: "pointer" }}
           >
             Mandar link de acompanhamento
           </Tracked>
@@ -334,24 +334,24 @@ export function ProcessoTela({ numero, proc, setProc, erro }) {
             tag="ver_como_cliente"
             className="ol-btn-secondary"
             onClick={() => navigate(`/processos/${String(numero || proc.numero).replace("#", "")}/portal`)}
-            style={{ padding: 10, border: "1px solid #DDE1E7", borderRadius: 7, textAlign: "center", fontSize: 12.5, cursor: "pointer" }}
+            style={{ padding: 10, border: "1px solid var(--border)", borderRadius: 6, textAlign: "center", fontSize: 12.5, cursor: "pointer" }}
           >
             Ver como o cliente vê
           </Tracked>
         </div>
         <div style={{ fontSize: 13, fontWeight: 600 }}>Linha do tempo</div>
-        <NovoEvento cor={escritorio.corPrimaria} onRegistrar={adicionarEvento} />
+        <NovoEvento cor={"var(--accent)"} onRegistrar={adicionarEvento} />
         <div style={{ display: "flex", flexDirection: "column" }} data-testid="linha-do-tempo">
           {[...proc.eventos].reverse().map((ev) => (
             <div key={ev.id} style={{ display: "flex", gap: 11, paddingBottom: 16 }}>
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, flex: "0 0 9px" }}>
-                <div style={{ width: 9, height: 9, borderRadius: "50%", background: ev.visivelCliente ? escritorio.corPrimaria : "#C5CBD3", marginTop: 5 }} />
-                <div style={{ flex: 1, width: 1, background: "#E4E7EC" }} />
+                <div style={{ width: 9, height: 9, borderRadius: "50%", background: ev.visivelCliente ? "var(--accent)" : "#C5CBD3", marginTop: 5 }} />
+                <div style={{ flex: 1, width: 1, background: "var(--border)" }} />
               </div>
               <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3 }}>
-                <div style={{ fontSize: 12.5, color: "#14181F", lineHeight: 1.5 }}>{ev.descricao}</div>
+                <div style={{ fontSize: 12.5, color: "var(--text)", lineHeight: 1.5 }}>{ev.descricao}</div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <span style={{ fontSize: 11.5, color: "#98A0AC", fontVariantNumeric: "tabular-nums" }}>{dataEHora(ev.criadoEm)}</span>
+                  <span style={{ fontSize: 11.5, color: "var(--text-4)", fontVariantNumeric: "tabular-nums" }}>{dataEHora(ev.criadoEm)}</span>
                   <span style={{ fontSize: 11, color: ev.visivelCliente ? CINZA : VERMELHO }}>{ev.visivelCliente ? "visível ao cliente" : "interno"}</span>
                 </div>
               </div>
@@ -369,12 +369,12 @@ function PainelAviso({ aviso, telefone, cor, onFechar, onEnviar }) {
   return (
     <div data-testid="painel-aviso" style={{ ...CARD, border: `1px solid ${cor}`, display: "flex", flexDirection: "column", gap: 10 }}>
       <div style={{ fontSize: 13.5, fontWeight: 600 }}>{aviso.titulo}</div>
-      {!telefone && <div style={{ fontSize: 12, color: "#8A5A0B" }}>O cliente não tem telefone no cadastro. O WhatsApp vai abrir para você escolher o contato.</div>}
+      {!telefone && <div style={{ fontSize: 12, color: "var(--warning)" }}>O cliente não tem telefone no cadastro. O WhatsApp vai abrir para você escolher o contato.</div>}
       <textarea
         value={texto}
         onChange={(e) => setTexto(e.target.value)}
         rows={7}
-        style={{ width: "100%", boxSizing: "border-box", fontSize: 13, lineHeight: 1.5, border: "1px solid #DDE1E7", borderRadius: 7, padding: 10, fontFamily: "inherit", resize: "vertical" }}
+        style={{ width: "100%", boxSizing: "border-box", fontSize: 13, lineHeight: 1.5, border: "1px solid var(--border)", borderRadius: 6, padding: 10, fontFamily: "inherit", resize: "vertical" }}
       />
       <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", flexWrap: "wrap" }}>
         <Botao tag="aviso_agora_nao" onClick={onFechar}>Agora não</Botao>
@@ -399,10 +399,10 @@ function NovoEvento({ cor, onRegistrar }) {
         onChange={(e) => setTexto(e.target.value)}
         rows={2}
         placeholder="O que aconteceu? Ex.: Junta pediu correção no endereço."
-        style={{ width: "100%", boxSizing: "border-box", fontSize: 12.5, border: "1px solid #DDE1E7", borderRadius: 7, padding: 8, fontFamily: "inherit", resize: "vertical" }}
+        style={{ width: "100%", boxSizing: "border-box", fontSize: 12.5, border: "1px solid var(--border)", borderRadius: 6, padding: 8, fontFamily: "inherit", resize: "vertical" }}
       />
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <label style={{ fontSize: 12, color: "#4B5563", display: "flex", alignItems: "center", gap: 6 }}>
+        <label style={{ fontSize: 12, color: "var(--text-3)", display: "flex", alignItems: "center", gap: 6 }}>
           <input type="checkbox" checked={visivel} onChange={(e) => setVisivel(e.target.checked)} /> Mostrar ao cliente
         </label>
         <Botao tag="registrar_evento" primario cor={cor} onClick={registrar}>Registrar</Botao>
@@ -424,7 +424,7 @@ function Cabecalho({ titulo, detalhe, acao }) {
 }
 
 function Linha({ children }) {
-  return <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderBottom: "1px solid #EEF0F3" }}>{children}</div>;
+  return <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderBottom: "1px solid var(--border-soft)" }}>{children}</div>;
 }
 
 function Caixa({ ok, destaque, tag, onClick }) {
@@ -438,7 +438,7 @@ function Caixa({ ok, destaque, tag, onClick }) {
         height: 20,
         flex: "0 0 20px",
         borderRadius: 5,
-        border: `1.5px solid ${ok ? VERDE : destaque || "#DDE1E7"}`,
+        border: `1px solid ${ok ? VERDE : destaque || "var(--border)"}`,
         background: ok ? VERDE : "#FFFFFF",
         color: "#fff",
         display: "flex",
@@ -455,7 +455,7 @@ function Caixa({ ok, destaque, tag, onClick }) {
 
 function Selo({ ok, sim, nao }) {
   return (
-    <span style={{ display: "inline-block", padding: "3px 9px", borderRadius: 20, fontSize: 11.5, fontWeight: 500, background: ok ? "#EAF6EE" : "#FDF3E3", color: ok ? VERDE : "#8A5A0B" }}>
+    <span style={{ display: "inline-block", padding: "3px 9px", borderRadius: 8, fontSize: 11.5, fontWeight: 500, background: ok ? "var(--success-soft)" : "var(--warning-soft)", color: ok ? VERDE : "var(--warning)" }}>
       {ok ? sim : nao}
     </span>
   );
@@ -473,13 +473,13 @@ function Botao({ children, onClick, tag, primario, cor }) {
       onClick={onClick}
       style={{
         padding: "7px 12px",
-        borderRadius: 7,
+        borderRadius: 6,
         fontSize: 12.5,
         fontWeight: 500,
         cursor: "pointer",
         background: primario ? cor : "#fff",
-        color: primario ? "#fff" : "#14181F",
-        border: primario ? "none" : "1px solid #DDE1E7",
+        color: primario ? "#fff" : "var(--text)",
+        border: primario ? "none" : "1px solid var(--border)",
         whiteSpace: "nowrap",
       }}
     >
@@ -491,7 +491,7 @@ function Botao({ children, onClick, tag, primario, cor }) {
 function Campo({ label, children }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-      <div style={{ fontSize: 11, color: CINZA, letterSpacing: ".05em", textTransform: "uppercase" }}>{label}</div>
+      <div style={{ fontSize: 12, color: CINZA }}>{label}</div>
       {children}
     </div>
   );
@@ -515,7 +515,7 @@ function CampoEditavel({ label, valor, onSalvar, mono, tipo = "text", mostrar, a
           onChange={(e) => setRascunho(e.target.value)}
           onBlur={salvar}
           onKeyDown={(e) => e.key === "Enter" && salvar()}
-          style={{ fontSize: 13, border: "1px solid #DDE1E7", borderRadius: 6, padding: "4px 6px" }}
+          style={{ fontSize: 13, border: "1px solid var(--border)", borderRadius: 6, padding: "4px 6px" }}
         />
       ) : (
         <div onClick={() => setEditando(true)} title="Clique para editar" style={{ fontSize: 13, cursor: "text", fontVariantNumeric: mono ? "tabular-nums" : "normal" }}>

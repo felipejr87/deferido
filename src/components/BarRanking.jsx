@@ -7,13 +7,13 @@ export default function BarRanking({ data, formatValue, title }) {
   const max = Math.max(...data.map((d) => d.value), 1);
   return (
     <div>
-      {title && <div style={{ fontSize: 11, color: "#898781", letterSpacing: ".05em", textTransform: "uppercase", marginBottom: 14 }}>{title}</div>}
+      {title && <div style={{ fontSize: 12, color: "#898781", marginBottom: 14 }}>{title}</div>}
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         {data.map((d) => {
           const pct = Math.max((d.value / max) * 100, 3);
           return (
             <div key={d.label} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <div style={{ width: 150, flex: "0 0 150px", fontSize: 12.5, color: "#3C4453", textAlign: "right", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              <div style={{ width: 150, flex: "0 0 150px", fontSize: 12.5, color: "var(--text-2)", textAlign: "right", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 {d.label}
               </div>
               <div style={{ flex: 1, position: "relative", height: 16, background: "#F2F3F5", borderRadius: 4 }}>

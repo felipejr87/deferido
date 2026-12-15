@@ -11,10 +11,10 @@ const gridColsConv = "140px 90px 90px 90px";
 
 function Kpi({ label, valor, nota }) {
   return (
-    <div style={{ background: "#fff", border: "1px solid #E4E7EC", borderRadius: 9, padding: "15px 16px", display: "flex", flexDirection: "column", gap: 7 }}>
-      <div style={{ fontSize: 11.5, color: "#8A929E", letterSpacing: ".04em", textTransform: "uppercase" }}>{label}</div>
+    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 6, padding: "15px 16px", display: "flex", flexDirection: "column", gap: 7 }}>
+      <div style={{ fontSize: 12.5, color: "var(--text-4)" }}>{label}</div>
       <div style={{ fontSize: 22, fontWeight: 600, letterSpacing: "-.02em", fontVariantNumeric: "tabular-nums" }}>{valor}</div>
-      <div style={{ fontSize: 12, color: "#6B7480" }}>{nota}</div>
+      <div style={{ fontSize: 12, color: "var(--text-3)" }}>{nota}</div>
     </div>
   );
 }
@@ -67,7 +67,7 @@ export default function Relatorios() {
   return (
     <Page style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <section>
-        <div style={{ fontSize: 12, color: "#8A929E", letterSpacing: ".05em", textTransform: "uppercase", marginBottom: 10 }}>Comercial</div>
+        <div style={{ fontSize: 12, color: "var(--text-4)", marginBottom: 10 }}>Comercial</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 14 }}>
           <Kpi label="Propostas aguardando" valor={String(propostasAguardando.length)} nota="resposta do cliente" />
           <Kpi label="Taxa de conversão" valor="50%" nota="+8 p.p. vs julho" />
@@ -77,17 +77,17 @@ export default function Relatorios() {
       </section>
 
       <section>
-        <div style={{ fontSize: 12, color: "#8A929E", letterSpacing: ".05em", textTransform: "uppercase", marginBottom: 10 }}>Operacional</div>
+        <div style={{ fontSize: 12, color: "var(--text-4)", marginBottom: 10 }}>Operacional</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 14 }}>
           <Kpi label="Processos em andamento" valor={String(PROCESSOS.length)} nota={Object.entries(contagemPorStatus).map(([k, v]) => `${v} ${PSTATUS[k].label.toLowerCase()}`).join(", ")} />
-          <Kpi label="Processos parados" valor={String(processosParados.length)} nota="5+ dias sem movimentação ⚠️" />
+          <Kpi label="Processos parados" valor={String(processosParados.length)} nota="5+ dias sem movimentação" />
           <Kpi label="Documentos pendentes" valor="1" nota="cliente ainda não enviou" />
           <Kpi label="Obrigações a vencer" valor={String(obrigacoesVencendo.length)} nota="próximos 30 dias" />
         </div>
       </section>
 
       <section>
-        <div style={{ fontSize: 12, color: "#8A929E", letterSpacing: ".05em", textTransform: "uppercase", marginBottom: 10 }}>Financeiro</div>
+        <div style={{ fontSize: 12, color: "var(--text-4)", marginBottom: 10 }}>Financeiro</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 14 }}>
           <Kpi label="A receber este mês" valor={brl(4870)} nota="6 cobranças em aberto" />
           <Kpi label="Recebido este mês" valor={brl(11430)} nota="9 propostas aceitas" />
@@ -102,11 +102,11 @@ export default function Relatorios() {
       </Card>
 
       {processosParados.length > 0 && (
-        <Card style={{ borderColor: "#F0DFC0", background: "#FDF9F1" }}>
-          <SectionTitle>⚠️ Processos parados</SectionTitle>
+        <Card style={{ borderColor: "var(--warning-border)", background: "var(--warning-soft)" }}>
+          <SectionTitle>Processos parados</SectionTitle>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {processosParados.map((p) => (
-              <div key={p.numero} style={{ fontSize: 12.5, color: "#8A5A0B" }}>
+              <div key={p.numero} style={{ fontSize: 12.5, color: "var(--warning)" }}>
                 {p.numero} · {p.cliente} — parado há {p.parado} dias
               </div>
             ))}
@@ -123,11 +123,11 @@ export default function Relatorios() {
           <Th>Categoria</Th>
           <Th right>Faturamento</Th>
         </Table>
-        <div style={{ border: "1px solid #E4E7EC", borderTop: "none", overflowX: "auto" }}>
+        <div style={{ border: "1px solid var(--border)", borderTop: "none", overflowX: "auto" }}>
           {porServico.map((r) => (
             <Row key={r.servico} cols={gridColsFat}>
               <div style={{ fontSize: 13 }}>{r.servico}</div>
-              <div style={{ fontSize: 12.5, color: "#6B7480" }}>{r.categoria}</div>
+              <div style={{ fontSize: 12.5, color: "var(--text-3)" }}>{r.categoria}</div>
               <div style={{ textAlign: "right", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{brl(r.faturamento)}</div>
             </Row>
           ))}
@@ -136,7 +136,7 @@ export default function Relatorios() {
 
       <Card>
         <SectionTitle>Tempo médio de conclusão por tipo de processo</SectionTitle>
-        <div style={{ fontSize: 12.5, color: "#6B7480" }}>
+        <div style={{ fontSize: 12.5, color: "var(--text-3)" }}>
           Abertura MEI: <b>3 dias</b> · Abertura ME/LTDA: <b>15 dias</b> · Alvará: <b>25-30 dias</b> — é o que o cliente
           compra quando lê "abertura em 24h" no anúncio.
         </div>
@@ -152,7 +152,7 @@ export default function Relatorios() {
           <Th right>Propostas</Th>
           <Th right>Fechados</Th>
         </Table>
-        <div style={{ border: "1px solid #E4E7EC", borderTop: "none", overflowX: "auto" }}>
+        <div style={{ border: "1px solid var(--border)", borderTop: "none", overflowX: "auto" }}>
           {conversao.map((c) => (
             <Row key={c.origem} cols={gridColsConv}>
               <div style={{ fontSize: 13, textTransform: "capitalize" }}>{c.origem}</div>
@@ -162,7 +162,7 @@ export default function Relatorios() {
             </Row>
           ))}
         </div>
-        <div style={{ fontSize: 11.5, color: "#98A0AC", marginTop: 8 }}>
+        <div style={{ fontSize: 11.5, color: "var(--text-4)", marginTop: 8 }}>
           Números ilustrativos — fica real quando o funil de leads (Fase 3) estiver ligado.
         </div>
       </Card>

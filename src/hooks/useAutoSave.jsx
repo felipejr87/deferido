@@ -40,6 +40,6 @@ export function useAutoSave(valor, salvar, { atraso = 2000, ativo = true } = {})
 export function IndicadorSalvamento({ estado }) {
   if (estado === "ocioso") return null;
   const texto = { salvando: "Salvando…", salvo: "✓ Salvo", erro: "Não consegui salvar — vou tentar de novo" }[estado];
-  const cor = estado === "erro" ? "#B42318" : "#667085";
+  const cor = estado === "erro" ? "var(--danger)" : "#667085";
   return <span style={{ fontSize: 12, color: cor }}>{texto}</span>;
 }

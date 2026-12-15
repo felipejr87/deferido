@@ -35,18 +35,18 @@ export default function ModalDadosFaltantes({ lead, destino, onCancelar, onSalva
   };
 
   return (
-    <div onClick={onCancelar} style={{ position: "fixed", inset: 0, background: "rgba(11,11,11,.5)", zIndex: 1300, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ width: 440, maxWidth: "92vw", background: "#fff", borderRadius: 14, boxShadow: "0 24px 60px rgba(0,0,0,.3)", padding: 22, display: "flex", flexDirection: "column", gap: 16 }}>
+    <div onClick={onCancelar} style={{ position: "fixed", inset: 0, background: "rgba(16,24,40,.5)", zIndex: 1300, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ width: 440, maxWidth: "92vw", background: "var(--surface)", borderRadius: 8, boxShadow: "0 24px 60px rgba(0,0,0,.3)", padding: 22, display: "flex", flexDirection: "column", gap: 16 }}>
         <div>
-          <div style={{ fontSize: 11.5, fontWeight: 800, textTransform: "uppercase", color: "#8C8C8C" }}>Faltam dados para {NOMES_COLUNA[destino]}</div>
-          <div style={{ fontSize: 18, fontWeight: 800, marginTop: 4 }}>{lead.nome}</div>
-          <div style={{ fontSize: 13, color: "#6E6E6E", marginTop: 4 }}>Preencha só o que falta e o lead avança.</div>
+          <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--text-4)" }}>Faltam dados para {NOMES_COLUNA[destino]}</div>
+          <div style={{ fontSize: 18, fontWeight: 600, marginTop: 4 }}>{lead.nome}</div>
+          <div style={{ fontSize: 13, color: "var(--text-3)", marginTop: 4 }}>Preencha só o que falta e o lead avança.</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {faltando.map((r) => (
             <label key={r.campo} style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-              <span style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", color: "#6E6E6E" }}>{r.label}</span>
+              <span style={{ fontSize: 12, fontWeight: 600, color: "var(--text-3)" }}>{r.label}</span>
               {r.campo === "arquivo" ? (
                 <input type="file" accept="application/pdf" onChange={(e) => setArquivo(e.target.files?.[0] || null)} style={{ fontSize: 13 }} />
               ) : r.campo === "origem" ? (
@@ -73,7 +73,7 @@ export default function ModalDadosFaltantes({ lead, destino, onCancelar, onSalva
         </div>
 
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-          <Tracked as="div" tag="kanban_modal_cancelar" onClick={onCancelar} style={{ padding: "10px 16px", borderRadius: 9, border: "1.5px solid #E2E2E2", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
+          <Tracked as="div" tag="kanban_modal_cancelar" onClick={onCancelar} style={{ padding: "10px 16px", borderRadius: 6, border: "1px solid var(--border)", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
             Cancelar
           </Tracked>
           <Tracked
@@ -82,12 +82,12 @@ export default function ModalDadosFaltantes({ lead, destino, onCancelar, onSalva
             onClick={tudoPreenchido && !salvando ? salvar : undefined}
             style={{
               padding: "10px 16px",
-              borderRadius: 9,
+              borderRadius: 6,
               fontSize: 13,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: tudoPreenchido ? "pointer" : "not-allowed",
-              background: tudoPreenchido ? "#0A4D9E" : "#EDEDED",
-              color: tudoPreenchido ? "#fff" : "#9B9B9B",
+              background: tudoPreenchido ? "var(--accent)" : "var(--border-soft)",
+              color: tudoPreenchido ? "#fff" : "var(--text-4)",
             }}
           >
             {salvando ? "Salvando…" : "Salvar e mover"}
@@ -98,4 +98,4 @@ export default function ModalDadosFaltantes({ lead, destino, onCancelar, onSalva
   );
 }
 
-const inputStyle = { padding: "11px 13px", borderRadius: 9, border: "1.5px solid #E2E2E2", fontSize: 14, fontWeight: 600, outline: "none" };
+const inputStyle = { padding: "11px 13px", borderRadius: 6, border: "1px solid var(--border)", fontSize: 14, fontWeight: 600, outline: "none" };

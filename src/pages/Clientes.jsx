@@ -40,7 +40,7 @@ export default function Clientes() {
         </Explicacao>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-          <div style={{ display: "flex", gap: 4, background: "#F1F3F6", borderRadius: 8, padding: 3 }}>
+          <div style={{ display: "flex", gap: 4, background: "var(--surface-3)", borderRadius: 6, padding: 3 }}>
             <TabButton active={aba === "clientes"} onClick={() => setAba("clientes")}>
               Clientes ({clientes.length})
             </TabButton>
@@ -71,7 +71,7 @@ export default function Clientes() {
             />
           )}
 
-          {!real && <Badge bg="#F1F3F6" fg="#5C6675">dados de exemplo (offline)</Badge>}
+          {!real && <Badge bg="var(--warning-soft)" fg="var(--warning)">Dados de exemplo</Badge>}
 
           {clientes.length === 0 ? (
             <Card>
@@ -87,9 +87,9 @@ export default function Clientes() {
                 <Card key={c.id} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 16px" }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 13.5, fontWeight: 600 }}>{c.nome}</div>
-                    <div style={{ fontSize: 12, color: "#8A929E", marginTop: 2 }}>{c.documento || c.telefone || c.email || "—"}</div>
+                    <div style={{ fontSize: 12, color: "var(--text-4)", marginTop: 2 }}>{c.documento || c.telefone || c.email || "—"}</div>
                   </div>
-                  <div style={{ fontSize: 12, color: "#6B7480", textAlign: "right", flexShrink: 0 }}>
+                  <div style={{ fontSize: 12, color: "var(--text-3)", textAlign: "right", flexShrink: 0 }}>
                     {c.processosAtivos > 0 ? `${c.processosAtivos} processo${c.processosAtivos > 1 ? "s" : ""} ativo${c.processosAtivos > 1 ? "s" : ""}` : "sem processo ativo"}
                   </div>
                   <SecondaryButton tag="cliente_ver" onClick={() => navigate("/processos")}>
@@ -120,7 +120,7 @@ function TabButton({ active, onClick, children }) {
         borderRadius: 6,
         border: "none",
         background: active ? "#fff" : "transparent",
-        color: active ? "#14181F" : "#6B7480",
+        color: active ? "var(--text)" : "var(--text-3)",
         fontWeight: active ? 600 : 400,
         fontSize: 12.5,
         cursor: "pointer",
@@ -191,7 +191,7 @@ function NovoClienteForm({ novo, setNovo, onCancelar, onCriado }) {
             </SecondaryButton>
           )}
         </div>
-        {erroCnpj && <span style={{ fontSize: 11, color: "#A33F36" }}>{erroCnpj}</span>}
+        {erroCnpj && <span style={{ fontSize: 11, color: "var(--danger)" }}>{erroCnpj}</span>}
       </Field>
       <Field label="Nome / razão social">
         <TrackedInput tag="cliente_novo_nome" style={inputStyle} value={novo.nome} onChange={(e) => setNovo((s) => ({ ...s, nome: e.target.value }))} />
@@ -202,7 +202,7 @@ function NovoClienteForm({ novo, setNovo, onCancelar, onCriado }) {
       <Field label="Telefone">
         <TrackedInput tag="cliente_novo_telefone" style={inputStyle} value={novo.telefone} onChange={(e) => setNovo((s) => ({ ...s, telefone: e.target.value }))} />
       </Field>
-      {erroSalvar && <div style={{ gridColumn: "1 / -1", fontSize: 12, color: "#A33F36" }}>{erroSalvar}</div>}
+      {erroSalvar && <div style={{ gridColumn: "1 / -1", fontSize: 12, color: "var(--danger)" }}>{erroSalvar}</div>}
       <div style={{ gridColumn: "1 / -1", display: "flex", gap: 8 }}>
         <PrimaryButton tag="cliente_novo_salvar" onClick={salvar}>
           {salvando ? "Salvando…" : "Salvar cliente"}

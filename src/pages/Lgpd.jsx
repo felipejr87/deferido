@@ -45,7 +45,7 @@ export default function Lgpd() {
     <Page style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 760 }}>
       <Card>
         <SectionTitle>Export completo do escritório</SectionTitle>
-        <div style={{ fontSize: 12.5, color: "#6B7480", marginBottom: 14 }}>
+        <div style={{ fontSize: 12.5, color: "var(--text-3)", marginBottom: 14 }}>
           Baixa um JSON com todos os dados do escritório (usuários, catálogo, propostas, processos). Use para migração
           ou auditoria externa.
         </div>
@@ -70,20 +70,20 @@ export default function Lgpd() {
 
       <Card>
         <SectionTitle>Anonimização (exclusão com preservação de histórico)</SectionTitle>
-        <div style={{ fontSize: 12.5, color: "#6B7480", marginBottom: 14 }}>
+        <div style={{ fontSize: 12.5, color: "var(--text-3)", marginBottom: 14 }}>
           Remove nome, documento, e-mail, telefone e observações do cliente, mas preserva o histórico financeiro
           (propostas, cobranças) para fins contábeis/legais — o mínimo exigido mesmo após pedido de exclusão.
         </div>
         {anonimizado ? (
-          <div style={{ fontSize: 12.5, color: "#1F6F4C", fontWeight: 500 }}>✓ Dados de "{clienteAlvo}" anonimizados.</div>
+          <div style={{ fontSize: 12.5, color: "var(--success)", fontWeight: 500 }}>✓ Dados de "{clienteAlvo}" anonimizados.</div>
         ) : (
-          <SecondaryButton tag="lgpd_anonimizar" onClick={anonimizar} style={{ borderColor: "#E3B0AB", color: "#A33F36" }}>
+          <SecondaryButton tag="lgpd_anonimizar" onClick={anonimizar} style={{ borderColor: "#E3B0AB", color: "var(--danger)" }}>
             Anonimizar dados de "{clienteAlvo}"
           </SecondaryButton>
         )}
       </Card>
 
-      <div style={{ fontSize: 11.5, color: "#98A0AC" }}>
+      <div style={{ fontSize: 11.5, color: "var(--text-4)" }}>
         Consentimento com termos de uso e política de privacidade é registrado no primeiro acesso, com data e hora.
       </div>
     </Page>

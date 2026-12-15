@@ -20,7 +20,7 @@ export default function CnaeBusca() {
 
   return (
     <Page style={{ maxWidth: 720 }}>
-      <div style={{ fontSize: 12.5, color: "#8A929E", marginBottom: 14 }}>
+      <div style={{ fontSize: 12.5, color: "var(--text-4)", marginBottom: 14 }}>
         Recorte curado dos CNAEs mais comuns entre clientes de legalização — não é a tabela completa do IBGE. Alerta em
         vermelho evita o erro mais comum na abertura: CNAE incompatível com MEI.
       </div>
@@ -37,22 +37,22 @@ export default function CnaeBusca() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
               <div>
                 <div style={{ fontSize: 13, fontWeight: 500 }}>{c.descricao}</div>
-                <div style={{ fontSize: 11.5, color: "#98A0AC", fontFamily: "monospace" }}>{c.codigo}</div>
+                <div style={{ fontSize: 11.5, color: "var(--text-4)", fontFamily: "monospace" }}>{c.codigo}</div>
               </div>
               {c.permitidoMei ? (
-                <Badge bg="#EAF6EE" fg="#1F6F4C">
+                <Badge bg="var(--success-soft)" fg="var(--success)">
                   permitido MEI
                 </Badge>
               ) : (
-                <Badge bg="#FBEDEC" fg="#A33F36">
+                <Badge bg="var(--danger-soft)" fg="var(--danger)">
                   não permitido MEI
                 </Badge>
               )}
             </div>
-            {!c.permitidoMei && <div style={{ fontSize: 11.5, color: "#A33F36", marginTop: 6 }}>{c.motivo}</div>}
+            {!c.permitidoMei && <div style={{ fontSize: 11.5, color: "var(--danger)", marginTop: 6 }}>{c.motivo}</div>}
           </Card>
         ))}
-        {resultados.length === 0 && <div style={{ fontSize: 12.5, color: "#98A0AC" }}>Nenhum CNAE encontrado nesse recorte.</div>}
+        {resultados.length === 0 && <div style={{ fontSize: 12.5, color: "var(--text-4)" }}>Nenhum CNAE encontrado nesse recorte.</div>}
       </div>
     </Page>
   );

@@ -76,7 +76,7 @@ export default function GlobalSearch() {
         as="div"
         tag="busca_global_abrir"
         onClick={() => { track("busca_global_abrir", { via: "clique" }); setAberto(true); }}
-        style={{ display: "flex", alignItems: "center", gap: 6, padding: "7px 10px", border: "1px solid #DDE1E7", borderRadius: 7, cursor: "pointer", color: "#8A929E", fontSize: 12.5 }}
+        style={{ display: "flex", alignItems: "center", gap: 6, padding: "7px 10px", border: "1px solid var(--border)", borderRadius: 6, cursor: "pointer", color: "var(--text-4)", fontSize: 12.5 }}
         title="Buscar (Ctrl+K)"
       >
         <Search size={14} />
@@ -87,9 +87,9 @@ export default function GlobalSearch() {
           onClick={() => setAberto(false)}
           style={{ position: "fixed", inset: 0, background: "rgba(14,20,32,.45)", zIndex: 1200, display: "flex", alignItems: "flex-start", justifyContent: "center", paddingTop: "12vh" }}
         >
-          <div onClick={(e) => e.stopPropagation()} style={{ width: 560, maxWidth: "92vw", background: "#fff", borderRadius: 14, boxShadow: "0 24px 60px rgba(0,0,0,.35)", overflow: "hidden" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "14px 16px", borderBottom: "1px solid #EEF0F3" }}>
-              <Search size={16} color="#8A929E" />
+          <div onClick={(e) => e.stopPropagation()} style={{ width: 560, maxWidth: "92vw", background: "var(--surface)", borderRadius: 8, boxShadow: "0 24px 60px rgba(0,0,0,.35)", overflow: "hidden" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "14px 16px", borderBottom: "1px solid var(--border-soft)" }}>
+              <Search size={16} color="var(--text-4)" />
               <input
                 ref={inputRef}
                 data-track="busca_global_input"
@@ -104,17 +104,17 @@ export default function GlobalSearch() {
             </div>
 
             <div style={{ padding: 8, maxHeight: "50vh", overflowY: "auto" }}>
-              {!termo.trim() && <div style={{ padding: "12px 8px", fontSize: 12, color: "#98A0AC" }}>Digite pra buscar. Ctrl+K abre/fecha.</div>}
-              {termo.trim() && buscando && <div style={{ padding: "12px 8px", fontSize: 12, color: "#98A0AC" }}>Buscando…</div>}
+              {!termo.trim() && <div style={{ padding: "12px 8px", fontSize: 12, color: "var(--text-4)" }}>Digite pra buscar. Ctrl+K abre/fecha.</div>}
+              {termo.trim() && buscando && <div style={{ padding: "12px 8px", fontSize: 12, color: "var(--text-4)" }}>Buscando…</div>}
               {termo.trim() && !buscando && !resultados.length && (
-                <div style={{ padding: "12px 8px", fontSize: 12, color: "#98A0AC" }}>Nada encontrado para "{termo}".</div>
+                <div style={{ padding: "12px 8px", fontSize: 12, color: "var(--text-4)" }}>Nada encontrado para "{termo}".</div>
               )}
               {!supabaseConectado && termo.trim() && (
-                <div style={{ padding: "12px 8px", fontSize: 12, color: "#98A0AC" }}>Busca precisa do Supabase conectado.</div>
+                <div style={{ padding: "12px 8px", fontSize: 12, color: "var(--text-4)" }}>Busca indisponível sem conexão com o servidor.</div>
               )}
               {grupos.map((g) => (
                 <div key={g.tipo} style={{ marginBottom: 6 }}>
-                  <div style={{ fontSize: 10.5, color: "#8A929E", letterSpacing: ".05em", padding: "8px 8px 4px 8px" }}>{ROTULO_TIPO[g.tipo]}</div>
+                  <div style={{ fontSize: 10.5, color: "var(--text-4)", letterSpacing: ".05em", padding: "8px 8px 4px 8px" }}>{ROTULO_TIPO[g.tipo]}</div>
                   {g.itens.map((r) => (
                     <Tracked
                       key={r.id}
@@ -126,7 +126,7 @@ export default function GlobalSearch() {
                       style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "9px 8px", borderRadius: 6, cursor: "pointer", fontSize: 13 }}
                     >
                       <span>{r.titulo}</span>
-                      <span style={{ color: "#8A929E", fontSize: 12 }}>{r.subtitulo}</span>
+                      <span style={{ color: "var(--text-4)", fontSize: 12 }}>{r.subtitulo}</span>
                     </Tracked>
                   ))}
                 </div>

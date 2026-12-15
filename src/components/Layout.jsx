@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Outlet, useNavigate, useLocation, useParams } from "react-router-dom";
-import { Home, FileText, FolderOpen, Users, Wallet, Settings, CircleHelp } from "lucide-react";
+import { LayoutDashboard, FileText, FolderOpen, Users, Wallet, Settings, CircleHelp, LogOut, Plus } from "lucide-react";
 import { useApp } from "../context/AppContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useIsMobile } from "../hooks/useIsMobile.js";
@@ -35,11 +35,11 @@ function useMenuPrincipal() {
   }, []);
 
   return [
-    { key: "inicio", label: "Hoje", path: "/inicio", Icone: Home },
+    { key: "inicio", label: "Painel", path: "/inicio", Icone: LayoutDashboard },
     { key: "propostas", label: "Propostas", path: "/propostas", Icone: FileText, badge: contadores.propostas || null },
     { key: "processos", label: "Processos", path: "/processos", Icone: FolderOpen, badge: contadores.processos || null },
     { key: "clientes", label: "Clientes", path: "/clientes", Icone: Users },
-    { key: "financeiro", label: "Dinheiro", path: "/financeiro", Icone: Wallet },
+    { key: "financeiro", label: "Financeiro", path: "/financeiro", Icone: Wallet },
   ];
 }
 
@@ -66,77 +66,88 @@ function LayoutConteudo() {
   const meta = routeMeta(location.pathname, params.numero);
   const ativo = (path) => location.pathname === path || (path !== "/inicio" && location.pathname.startsWith(path));
 
+  const iniciais = (escritorio.nome || "OL")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join("")
+    .toUpperCase();
+
+  const Marca = ({ tamanho }) =>
+    escritorio.logoUrl ? (
+      <img src={escritorio.logoUrl} alt="" style={{ width: tamanho, height: tamanho, flex: `0 0 ${tamanho}px`, objectFit: "contain", borderRadius: 4, background: "var(--surface)", border: "1px solid var(--border)" }} />
+    ) : (
+      <div style={{ width: tamanho, height: tamanho, flex: `0 0 ${tamanho}px`, borderRadius: 4, background: "var(--accent)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: tamanho > 28 ? 12 : 11, fontWeight: 600, letterSpacing: ".02em" }}>
+        {iniciais}
+      </div>
+    );
+
+  const itemNav = (n, ativoAgora, tag, extra = {}) => (
+    <Tracked
+      key={n.key}
+      as="div"
+      tag={tag}
+      data={{ path: n.path }}
+      className="ol-nav-item"
+      data-ativo={ativoAgora ? "1" : "0"}
+      onClick={() => navigate(n.path)}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 10,
+        padding: "7px 10px",
+        borderRadius: "var(--radius)",
+        cursor: "pointer",
+        fontSize: 13.5,
+        fontWeight: ativoAgora ? 600 : 500,
+        color: ativoAgora ? "var(--accent)" : "var(--text-2)",
+        position: "relative",
+      }}
+      {...extra}
+    >
+      <n.Icone size={16} strokeWidth={ativoAgora ? 2.2 : 1.8} />
+      <span style={{ flex: 1 }}>{n.label}</span>
+      {n.badge > 0 && (
+        <span style={{ fontSize: 11.5, fontWeight: 600, color: ativoAgora ? "var(--accent)" : "var(--text-3)", background: ativoAgora ? "var(--surface)" : "var(--surface-3)", borderRadius: 10, padding: "0 7px", lineHeight: "18px", minWidth: 22, textAlign: "center" }}>
+          {n.badge}
+        </span>
+      )}
+    </Tracked>
+  );
+
   return (
-    <div style={{ display: "flex", minHeight: "100vh" }}>
+    <div style={{ display: "flex", minHeight: "100vh", height: "100vh" }}>
       {!isMobile && (
-        <aside style={{ width: 216, flex: "0 0 216px", background: "#0E1420", color: "#C8CFDA", display: "flex", flexDirection: "column", padding: "20px 0", overflowY: "auto" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 20px 24px 20px" }}>
-            <div style={{ width: 30, height: 30, flex: "0 0 30px", borderRadius: 5, background: escritorio.corPrimaria, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 12, fontWeight: 700 }}>
-              OL
+        <aside style={{ width: 232, flex: "0 0 232px", background: "var(--surface)", borderRight: "1px solid var(--border)", display: "flex", flexDirection: "column", overflowY: "auto" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 16px", height: 60, borderBottom: "1px solid var(--border-soft)" }}>
+            <Marca tamanho={30} />
+            <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+              <div style={{ color: "var(--text)", fontSize: 13.5, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{escritorio.nome}</div>
+              <div style={{ color: "var(--text-4)", fontSize: 11.5 }}>Gestão de legalização</div>
             </div>
-            <div style={{ color: "#fff", fontSize: 13, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{escritorio.nome}</div>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 2, padding: "0 10px" }}>
-            {menu.map((n) => (
-              <Tracked
-                key={n.key}
-                as="div"
-                tag={`nav_${n.key}`}
-                data={{ path: n.path }}
-                data-tour={`nav-${n.key}`}
-                className="ol-nav-item"
-                onClick={() => navigate(n.path)}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 11,
-                  padding: "10px 12px",
-                  borderRadius: 7,
-                  cursor: "pointer",
-                  fontSize: 13.5,
-                  background: ativo(n.path) ? "#1A2333" : "transparent",
-                  color: ativo(n.path) ? "#FFFFFF" : "#C8CFDA",
-                }}
-              >
-                <n.Icone size={17} strokeWidth={2} />
-                <span style={{ flex: 1 }}>{n.label}</span>
-                {n.badge > 0 && <span style={{ fontSize: 11, color: "#7A8CA8", fontVariantNumeric: "tabular-nums" }}>{n.badge}</span>}
-              </Tracked>
-            ))}
+          <div style={{ padding: "16px 10px 6px 10px" }}>
+            <div style={{ fontSize: 11.5, fontWeight: 600, color: "var(--text-4)", padding: "0 10px 6px 10px" }}>Menu</div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
+              {menu.map((n) => itemNav(n, ativo(n.path), `nav_${n.key}`, { "data-tour": `nav-${n.key}` }))}
+            </div>
           </div>
 
-          <div style={{ marginTop: "auto", padding: "16px 10px 0 10px", borderTop: "1px solid #1C2432" }}>
-            <Tracked
-              as="div"
-              tag="nav_config"
-              data-tour="nav-config"
-              onClick={() => navigate("/config")}
-              className="ol-nav-item"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 11,
-                padding: "10px 12px",
-                borderRadius: 7,
-                cursor: "pointer",
-                fontSize: 13,
-                background: location.pathname.startsWith("/config") ? "#1A2333" : "transparent",
-                color: location.pathname.startsWith("/config") ? "#FFFFFF" : "#C8CFDA",
-                marginBottom: 10,
-              }}
-            >
-              <Settings size={16} strokeWidth={2} />
-              <span>Configurações</span>
-            </Tracked>
+          <div style={{ marginTop: "auto", padding: "10px 10px 12px 10px", borderTop: "1px solid var(--border-soft)" }}>
+            {itemNav({ key: "config", label: "Configurações", path: "/config", Icone: Settings }, location.pathname.startsWith("/config"), "nav_config", { "data-tour": "nav-config" })}
             {session && (
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 12px" }}>
-                <div style={{ display: "flex", flexDirection: "column", gap: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 12, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{session.nome}</div>
-                  <div style={{ fontSize: 10.5, color: "#5F6A7A", textTransform: "capitalize" }}>{session.papel}</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 10px 0 10px", marginTop: 8, borderTop: "1px solid var(--border-soft)" }}>
+                <div style={{ width: 28, height: 28, flex: "0 0 28px", borderRadius: "50%", background: "var(--surface-3)", color: "var(--text-2)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11.5, fontWeight: 600 }}>
+                  {(session.nome || "?").slice(0, 1).toUpperCase()}
                 </div>
-                <Tracked as="div" tag="logout" onClick={() => { logout(); navigate("/login"); }} style={{ fontSize: 11.5, color: "#98A0AC", cursor: "pointer", whiteSpace: "nowrap" }}>
-                  Sair
+                <div style={{ display: "flex", flexDirection: "column", gap: 0, minWidth: 0, flex: 1 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 500, color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{session.nome}</div>
+                  <div style={{ fontSize: 11.5, color: "var(--text-4)", textTransform: "capitalize" }}>{session.papel}</div>
+                </div>
+                <Tracked as="div" tag="logout" title="Sair" aria-label="Sair" className="ol-ajuda" onClick={() => { logout(); navigate("/login"); }} style={{ padding: 6, borderRadius: "var(--radius)", color: "var(--text-4)", cursor: "pointer", display: "flex" }}>
+                  <LogOut size={15} />
                 </Tracked>
               </div>
             )}
@@ -152,25 +163,22 @@ function LayoutConteudo() {
             justifyContent: "space-between",
             gap: isMobile ? 10 : 16,
             flexWrap: isMobile ? "wrap" : "nowrap",
-            padding: isMobile ? "12px 14px" : "16px 28px",
-            background: "#fff",
-            borderBottom: "1px solid #E4E7EC",
+            padding: isMobile ? "10px 14px" : "0 32px",
+            minHeight: 60,
+            background: "var(--surface)",
+            borderBottom: "1px solid var(--border)",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-            {isMobile && (
-              <div style={{ width: 26, height: 26, flex: "0 0 26px", borderRadius: 5, background: escritorio.corPrimaria, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 11, fontWeight: 700 }}>
-                OL
-              </div>
-            )}
-            <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
-              <div style={{ fontSize: 11, color: "#8A929E", letterSpacing: ".06em", textTransform: "uppercase" }}>{meta.crumb}</div>
-              <div style={{ fontSize: isMobile ? 15 : 19, fontWeight: 600, letterSpacing: "-.01em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            {isMobile && <Marca tamanho={26} />}
+            <div style={{ display: "flex", flexDirection: "column", gap: 1, minWidth: 0 }}>
+              {meta.crumb && <div style={{ fontSize: 12, color: "var(--text-4)" }}>{meta.crumb}</div>}
+              <h1 style={{ margin: 0, fontSize: isMobile ? 15 : 17, fontWeight: 600, color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 {meta.titulo}
-              </div>
+              </h1>
             </div>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <span data-tour="busca" style={{ display: "inline-flex" }}>
               <GlobalSearch />
             </span>
@@ -181,18 +189,18 @@ function LayoutConteudo() {
               onClick={() => iniciarTour("botao_ajuda")}
               title="Ver o tour do sistema"
               aria-label="Ver o tour do sistema"
-              style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: 6, borderRadius: 7, color: "#8A929E" }}
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 34, height: 34, borderRadius: "var(--radius)", border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text-3)" }}
               className="ol-ajuda"
             >
-              <CircleHelp size={18} />
+              <CircleHelp size={16} />
             </Tracked>
             {isMobile && (
-              <Tracked as="div" tag="nav_config_mobile" data-tour="nav-config" onClick={() => navigate("/config")} style={{ padding: 6, cursor: "pointer", color: "#3C4453" }}>
+              <Tracked as="div" tag="nav_config_mobile" data-tour="nav-config" onClick={() => navigate("/config")} style={{ padding: 6, cursor: "pointer", color: "var(--text-2)" }}>
                 <Settings size={19} />
               </Tracked>
             )}
             {meta.modos && (
-              <div style={{ display: "flex", border: "1px solid #DDE1E7", borderRadius: 7, overflow: "hidden", background: "#F7F8FA" }}>
+              <div style={{ display: "flex", border: "1px solid var(--border)", borderRadius: "var(--radius)", overflow: "hidden", background: "var(--surface-3)", padding: 2, gap: 2 }}>
                 {[
                   { key: "sistema", label: "Sistema", path: meta.modos.sistema },
                   { key: "cliente", label: "Visão do cliente", path: meta.modos.cliente },
@@ -205,7 +213,7 @@ function LayoutConteudo() {
                       tag={`modo_${m.key}`}
                       className="ol-modo"
                       onClick={() => navigate(m.path)}
-                      style={{ padding: isMobile ? "6px 10px" : "7px 13px", fontSize: 12.5, cursor: "pointer", background: active ? "#FFFFFF" : "transparent", color: active ? "#14181F" : "#7A828F" }}
+                      style={{ padding: isMobile ? "4px 10px" : "5px 12px", borderRadius: 4, fontSize: 12.5, fontWeight: 500, cursor: "pointer", background: active ? "var(--surface)" : "transparent", color: active ? "var(--text)" : "var(--text-3)", boxShadow: active ? "0 1px 2px rgba(16,24,40,.08)" : "none" }}
                     >
                       {m.label}
                     </Tracked>
@@ -220,9 +228,11 @@ function LayoutConteudo() {
                 data-tour="acao-principal"
                 data={{ path: meta.acaoPrincipal.path }}
                 className="ol-btn-primary"
+                role="button"
                 onClick={() => navigate(meta.acaoPrincipal.path)}
-                style={{ padding: isMobile ? "8px 12px" : "9px 15px", borderRadius: 7, background: escritorio.corPrimaria, color: "#fff", fontSize: 13, fontWeight: 500, cursor: "pointer", whiteSpace: "nowrap" }}
+                style={{ display: "flex", alignItems: "center", gap: 6, padding: isMobile ? "7px 12px" : "8px 14px", lineHeight: "18px", borderRadius: "var(--radius)", background: "var(--accent)", color: "#fff", fontSize: 13, fontWeight: 500, cursor: "pointer", whiteSpace: "nowrap", boxShadow: "0 1px 1px rgba(16, 24, 40, 0.08)" }}
               >
+                <Plus size={15} strokeWidth={2.2} />
                 {meta.acaoPrincipal.rotulo}
               </Tracked>
             )}
@@ -242,8 +252,8 @@ function LayoutConteudo() {
               right: 0,
               zIndex: 1100,
               display: "flex",
-              background: "#0E1420",
-              borderTop: "1px solid #1C2432",
+              background: "var(--surface)",
+              borderTop: "1px solid var(--border)",
               paddingBottom: "env(safe-area-inset-bottom, 0px)",
             }}
           >
@@ -263,14 +273,14 @@ function LayoutConteudo() {
                   gap: 3,
                   padding: "8px 4px 7px 4px",
                   cursor: "pointer",
-                  color: ativo(n.path) ? "#FFFFFF" : "#7A8CA8",
+                  color: ativo(n.path) ? "var(--accent)" : "var(--text-4)",
                   position: "relative",
                 }}
               >
                 <n.Icone size={19} strokeWidth={ativo(n.path) ? 2.4 : 2} />
-                <span style={{ fontSize: 10 }}>{n.label}</span>
+                <span style={{ fontSize: 10.5, fontWeight: ativo(n.path) ? 600 : 500 }}>{n.label}</span>
                 {n.badge > 0 && (
-                  <span style={{ position: "absolute", top: 4, right: "28%", width: 6, height: 6, borderRadius: "50%", background: "#E0913F" }} />
+                  <span style={{ position: "absolute", top: 4, right: "28%", width: 6, height: 6, borderRadius: "50%", background: "var(--accent)" }} />
                 )}
               </Tracked>
             ))}

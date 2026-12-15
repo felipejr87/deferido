@@ -10,7 +10,7 @@ const AppContext = createContext(null);
 const DEFAULT_ESCRITORIO = {
   id: "open-legaliza",
   nome: "Open Legaliza",
-  corPrimaria: "#0A4D9E",
+  corPrimaria: "var(--accent)",
 };
 
 export function AppProvider({ children }) {

@@ -108,9 +108,9 @@ export default function SettingsPanel() {
             maxWidth: "calc(100vw - 40px)",
             maxHeight: "70vh",
             overflowY: "auto",
-            background: "#fff",
-            border: "1px solid #E4E7EC",
-            borderRadius: 12,
+            background: "var(--surface)",
+            border: "1px solid var(--border)",
+            borderRadius: 8,
             boxShadow: "0 12px 34px rgba(0,0,0,.18)",
             zIndex: 1000,
             padding: 16,
@@ -122,23 +122,23 @@ export default function SettingsPanel() {
         >
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <div style={{ fontWeight: 600 }}>Escritório (white-label)</div>
-            <Tracked as="div" tag="settings_panel_close" onClick={() => setOpen(false)} style={{ cursor: "pointer", color: "#8A929E" }}>
+            <Tracked as="div" tag="settings_panel_close" onClick={() => setOpen(false)} style={{ cursor: "pointer", color: "var(--text-4)" }}>
               <X size={16} />
             </Tracked>
           </div>
 
           <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            <span style={{ fontSize: 11, color: "#6B7480", textTransform: "uppercase", letterSpacing: ".03em" }}>Nome do escritório</span>
+            <span style={{ fontSize: 12, color: "var(--text-3)" }}>Nome do escritório</span>
             <TrackedInput
               tag="settings_nome_escritorio"
               value={escritorio.nome}
               onChange={(e) => setEscritorio((s) => ({ ...s, nome: e.target.value }))}
-              style={{ padding: "8px 10px", border: "1px solid #DDE1E7", borderRadius: 6 }}
+              style={{ padding: "8px 10px", border: "1px solid var(--border)", borderRadius: 6 }}
             />
           </label>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            <span style={{ fontSize: 11, color: "#6B7480", textTransform: "uppercase", letterSpacing: ".03em" }}>Cor primária</span>
+            <span style={{ fontSize: 12, color: "var(--text-3)" }}>Cor primária</span>
             <div style={{ display: "flex", gap: 8 }}>
               {CORES.map((c) => (
                 <Tracked
@@ -153,22 +153,22 @@ export default function SettingsPanel() {
                     borderRadius: 6,
                     background: c,
                     cursor: "pointer",
-                    border: escritorio.corPrimaria === c ? "2px solid #14181F" : "2px solid transparent",
+                    border: escritorio.corPrimaria === c ? "2px solid var(--text)" : "2px solid transparent",
                   }}
                 />
               ))}
             </div>
           </div>
 
-          <div style={{ borderTop: "1px solid #EEF0F3", paddingTop: 12, display: "flex", flexDirection: "column", gap: 14 }}>
+          <div style={{ borderTop: "1px solid var(--border-soft)", paddingTop: 12, display: "flex", flexDirection: "column", gap: 14 }}>
             <div style={{ fontWeight: 600 }}>Feature toggles</div>
             {Object.entries(FLAG_GROUPS).map(([grupo, items]) => (
               <div key={grupo} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                <div style={{ fontSize: 10.5, color: "#8A929E", letterSpacing: ".04em", textTransform: "uppercase" }}>{grupo}</div>
+                <div style={{ fontSize: 12, color: "var(--text-4)" }}>{grupo}</div>
                 {Object.entries(items).map(([name, label]) => (
                   <label key={name} style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
                     <input type="checkbox" data-track={`flag_${name}`} checked={Boolean(flags[name])} onChange={() => toggle(name)} />
-                    <span style={{ color: "#3C4453" }}>{label}</span>
+                    <span style={{ color: "var(--text-2)" }}>{label}</span>
                   </label>
                 ))}
               </div>
