@@ -24,32 +24,40 @@ export default function Login() {
     else setErro(res.error);
   };
 
+  const iniciais = (escritorio.nome || "OL").split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
+
   return (
-    <div style={{ minHeight: "100vh", background: "#0E1420", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+    <div style={{ minHeight: "100vh", background: "var(--bg)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 20, gap: 20 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        {escritorio.logoUrl ? (
+          <img src={escritorio.logoUrl} alt="" style={{ width: 36, height: 36, objectFit: "contain", borderRadius: 4, background: "var(--surface)", border: "1px solid var(--border)" }} />
+        ) : (
+          <div style={{ width: 36, height: 36, borderRadius: 4, background: "var(--accent)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 13, fontWeight: 600 }}>{iniciais}</div>
+        )}
+        <div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>{escritorio.nome}</div>
+          <div style={{ fontSize: 12, color: "var(--text-3)" }}>Gestão de legalização empresarial</div>
+        </div>
+      </div>
       <form
         onSubmit={submit}
-        style={{ width: 380, maxWidth: "100%", background: "#fff", borderRadius: 14, padding: 28, display: "flex", flexDirection: "column", gap: 16 }}
+        style={{ width: 400, maxWidth: "100%", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", boxShadow: "0 1px 2px rgba(16,24,40,.05)", padding: 28, display: "flex", flexDirection: "column", gap: 16 }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div style={{ width: 32, height: 32, borderRadius: 6, background: escritorio.corPrimaria, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 13, fontWeight: 700 }}>
-            OL
-          </div>
-          <div>
-            <div style={{ fontSize: 15, fontWeight: 600 }}>{escritorio.nome}</div>
-            <div style={{ fontSize: 11.5, color: "#8A929E" }}>Entrar no sistema</div>
-          </div>
+        <div>
+          <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: "-.01em" }}>Acesse sua conta</div>
+          <div style={{ fontSize: 13, color: "var(--text-3)", marginTop: 2 }}>Use o e-mail cadastrado pelo escritório.</div>
         </div>
 
         {erro && (
-          <div style={{ background: "#FBEDEC", color: "#A33F36", borderRadius: 8, padding: "10px 12px", fontSize: 12.5 }}>{erro}</div>
+          <div style={{ background: "var(--danger-soft)", color: "var(--danger)", border: "1px solid var(--danger-border)", borderRadius: "var(--radius)", padding: "9px 12px", fontSize: 13 }}>{erro}</div>
         )}
 
         <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <span style={{ fontSize: 11.5, color: "#6B7480", textTransform: "uppercase" }}>E-mail</span>
+          <span style={{ fontSize: 12.5, fontWeight: 500, color: "var(--text-2)" }}>E-mail</span>
           <TrackedInput tag="login_email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} style={inputStyle} required />
         </label>
         <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <span style={{ fontSize: 11.5, color: "#6B7480", textTransform: "uppercase" }}>Senha</span>
+          <span style={{ fontSize: 12.5, fontWeight: 500, color: "var(--text-2)" }}>Senha</span>
           <TrackedInput
             tag="login_senha"
             type="password"
@@ -61,7 +69,7 @@ export default function Login() {
           />
         </label>
 
-        <Tracked as="button" tag="login_submit" type="submit" className="ol-btn-primary" style={{ padding: 12, borderRadius: 8, background: escritorio.corPrimaria, color: "#fff", fontSize: 14, fontWeight: 600, opacity: entrando ? 0.7 : 1 }}>
+        <Tracked as="button" tag="login_submit" type="submit" className="ol-btn-primary" style={{ padding: "10px 14px", borderRadius: "var(--radius)", background: "var(--accent)", color: "#fff", fontSize: 14, fontWeight: 500, opacity: entrando ? 0.7 : 1, marginTop: 4 }}>
           {entrando ? "Entrando…" : "Entrar"}
         </Tracked>
 
@@ -69,9 +77,12 @@ export default function Login() {
           <Link to="/recuperar-senha" data-track="login_ir_recuperar">
             Esqueci minha senha
           </Link>
-          {!autenticacaoReal && <span style={{ color: "#98A0AC" }}>demo: qualquer senha 4+ chars</span>}
+          {!autenticacaoReal && <span style={{ color: "var(--text-4)" }}>demo: qualquer senha 4+ chars</span>}
         </div>
       </form>
+      <div style={{ fontSize: 12, color: "var(--text-4)" }}>
+        © {new Date().getFullYear()} {escritorio.razaoSocial || escritorio.nome}
+      </div>
     </div>
   );
 }

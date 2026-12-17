@@ -196,7 +196,7 @@ function CamadaTour({ passo, indice, total, alvoRect, isMobile, onProximo, onVol
             left: alvoRect.left,
             width: alvoRect.width,
             height: alvoRect.height,
-            borderRadius: 10,
+            borderRadius: 6,
             boxShadow: "0 0 0 2px rgba(255,255,255,.9), 0 0 0 9999px rgba(10,14,22,.62)",
             pointerEvents: "none",
           }}
@@ -233,7 +233,7 @@ function CamadaTour({ passo, indice, total, alvoRect, isMobile, onProximo, onVol
 // Só o conteúdo do cartão — separado para poder ser testado sem navegador.
 export function CartaoTour({ passo, indice, total, onProximo, onVoltar, onPular, onIrEscritorio }) {
   const { escritorio } = useApp();
-  const cor = escritorio?.corPrimaria || "#0A4D9E";
+  const cor = "var(--accent)";
   const primeiro = indice === 0;
   const botaoRef = useRef(null);
 
@@ -241,7 +241,7 @@ export function CartaoTour({ passo, indice, total, onProximo, onVoltar, onPular,
     botaoRef.current?.focus({ preventScroll: true });
   }, [passo.id]);
 
-  const btnBase = { borderRadius: 8, fontSize: 13, fontWeight: 500, padding: "9px 14px", cursor: "pointer", whiteSpace: "nowrap" };
+  const btnBase = { borderRadius: 6, fontSize: 13, fontWeight: 500, padding: "9px 14px", cursor: "pointer", whiteSpace: "nowrap" };
 
   return (
     <div
@@ -250,33 +250,33 @@ export function CartaoTour({ passo, indice, total, onProximo, onVoltar, onPular,
       aria-labelledby="ol-tour-titulo"
       aria-describedby="ol-tour-texto"
       style={{
-        background: "#fff",
-        borderRadius: 14,
+        background: "var(--surface)",
+        borderRadius: 8,
         boxShadow: "0 24px 60px rgba(10,14,22,.35), 0 2px 8px rgba(10,14,22,.12)",
         overflow: "hidden",
       }}
     >
-      <div style={{ height: 3, background: "#EDEFF3" }}>
+      <div style={{ height: 3, background: "var(--border-soft)" }}>
         <div style={{ height: "100%", width: `${((indice + 1) / total) * 100}%`, background: cor, transition: "width .3s ease" }} />
       </div>
       <div style={{ padding: "16px 18px 14px 18px", display: "flex", flexDirection: "column", gap: 8 }}>
         {!primeiro && !passo.final && (
-          <div style={{ fontSize: 11, color: "#8A929E", letterSpacing: ".06em", textTransform: "uppercase" }}>
+          <div style={{ fontSize: 12, color: "var(--text-4)" }}>
             Passo {indice} de {total - 2}
           </div>
         )}
         {(primeiro || passo.final) && (
           <div
             aria-hidden="true"
-            style={{ width: 40, height: 40, borderRadius: 11, background: cor, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 19, marginBottom: 2 }}
+            style={{ width: 40, height: 40, borderRadius: 6, background: cor, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 19, marginBottom: 2 }}
           >
             {passo.final ? "✓" : "D"}
           </div>
         )}
-        <div id="ol-tour-titulo" style={{ fontSize: primeiro || passo.final ? 18 : 15.5, fontWeight: 600, letterSpacing: "-.01em", color: "#14181F" }}>
+        <div id="ol-tour-titulo" style={{ fontSize: primeiro || passo.final ? 18 : 15.5, fontWeight: 600, letterSpacing: "-.01em", color: "var(--text)" }}>
           {passo.titulo}
         </div>
-        <div id="ol-tour-texto" style={{ fontSize: 13.5, lineHeight: 1.55, color: "#4A5260" }}>
+        <div id="ol-tour-texto" style={{ fontSize: 13.5, lineHeight: 1.55, color: "var(--text-2)" }}>
           {passo.texto}
         </div>
 
@@ -284,18 +284,18 @@ export function CartaoTour({ passo, indice, total, onProximo, onVoltar, onPular,
           {passo.final ? (
             <span />
           ) : (
-            <button type="button" data-track="tour_pular" onClick={onPular} style={{ ...btnBase, padding: "9px 4px", color: "#8A929E" }}>
+            <button type="button" data-track="tour_pular" onClick={onPular} style={{ ...btnBase, padding: "9px 4px", color: "var(--text-4)" }}>
               {primeiro ? "Agora não" : "Pular tour"}
             </button>
           )}
           <div style={{ display: "flex", gap: 8, marginLeft: "auto" }}>
             {!primeiro && !passo.final && (
-              <button type="button" data-track="tour_voltar" onClick={onVoltar} style={{ ...btnBase, border: "1px solid #DDE1E7", color: "#3C4453", background: "#fff" }}>
+              <button type="button" data-track="tour_voltar" onClick={onVoltar} style={{ ...btnBase, border: "1px solid var(--border)", color: "var(--text-2)", background: "var(--surface)" }}>
                 Voltar
               </button>
             )}
             {passo.final && (
-              <button type="button" data-track="tour_fechar" onClick={onProximo} style={{ ...btnBase, border: "1px solid #DDE1E7", color: "#3C4453", background: "#fff" }}>
+              <button type="button" data-track="tour_fechar" onClick={onProximo} style={{ ...btnBase, border: "1px solid var(--border)", color: "var(--text-2)", background: "var(--surface)" }}>
                 Fechar
               </button>
             )}

@@ -1,3 +1,133 @@
+/* Deferido — sistema visual v2.
+   Benchmarking: Linear, Stripe, Ramp, Pennylane e Xero (calma, densidade
+   ajustável, busca e comando por teclado, IA dentro do fluxo) contra as
+   queixas mais comuns em Domínio, Conta Azul, Omie e Acessórias (tela
+   antiquada, lentidão percebida, telas demais, pouca orientação).
+   Cores em OKLCH e variações com color-mix: um só azul de ação gera os
+   tons de fundo, borda e foco, nos temas claro e escuro. */
+:root {
+  --font: "Inter Variable", "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color-scheme: light;
+
+  --bg: oklch(0.974 0.003 260);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.984 0.002 260);
+  --surface-3: oklch(0.955 0.004 260);
+
+  --border: oklch(0.905 0.006 260);
+  --border-soft: oklch(0.94 0.004 260);
+  --border-strong: oklch(0.8 0.01 260);
+
+  --text: oklch(0.24 0.02 262);
+  --text-2: oklch(0.4 0.018 262);
+  --text-3: oklch(0.5 0.016 262);
+  --text-4: oklch(0.6 0.014 262);
+
+  --accent: oklch(0.5 0.155 260);
+  --accent-hover: oklch(0.44 0.15 260);
+  --success: oklch(0.5 0.115 155);
+  --warning: oklch(0.54 0.115 70);
+  --warning-dot: oklch(0.72 0.14 75);
+  --danger: oklch(0.53 0.17 27);
+
+  --accent-soft: color-mix(in oklch, var(--accent) 9%, var(--surface));
+  --accent-border: color-mix(in oklch, var(--accent) 28%, var(--surface));
+  --success-soft: color-mix(in oklch, var(--success) 10%, var(--surface));
+  --warning-soft: color-mix(in oklch, var(--warning) 11%, var(--surface));
+  --warning-border: color-mix(in oklch, var(--warning) 30%, var(--surface));
+  --danger-soft: color-mix(in oklch, var(--danger) 9%, var(--surface));
+  --danger-border: color-mix(in oklch, var(--danger) 28%, var(--surface));
+  --ring: color-mix(in oklch, var(--accent) 24%, transparent);
+  --vidro: color-mix(in oklch, var(--surface) 78%, transparent);
+  --inverso: oklch(0.24 0.02 262);
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 10px;
+
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-pop: 0 1px 2px rgb(16 24 40 / 0.06), 0 8px 24px rgb(16 24 40 / 0.12);
+  --shadow-modal: 0 2px 6px rgb(16 24 40 / 0.08), 0 24px 56px rgb(16 24 40 / 0.22);
+
+  /* Densidade: confortável por padrão, compacta para quem vive em tabelas. */
+  --row-py: 11px;
+  --cell-fs: 13.5px;
+}
+:root[data-densidade="compacta"] {
+  --row-py: 6px;
+  --cell-fs: 13px;
+}
+
+/* Tema escuro: escolhido no rodapé do menu (claro, escuro ou do sistema). */
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --bg: oklch(0.165 0.01 262);
+  --surface: oklch(0.2 0.012 262);
+  --surface-2: oklch(0.225 0.012 262);
+  --surface-3: oklch(0.255 0.013 262);
+  --border: oklch(0.3 0.014 262);
+  --border-soft: oklch(0.26 0.013 262);
+  --border-strong: oklch(0.42 0.016 262);
+  --text: oklch(0.95 0.005 262);
+  --text-2: oklch(0.84 0.01 262);
+  --text-3: oklch(0.73 0.012 262);
+  --text-4: oklch(0.62 0.014 262);
+  --accent: oklch(0.58 0.15 258);
+  --accent-hover: oklch(0.65 0.15 258);
+  --success: oklch(0.74 0.13 155);
+  --warning: oklch(0.8 0.12 75);
+  --warning-dot: oklch(0.8 0.13 75);
+  --danger: oklch(0.72 0.15 25);
+  --accent-soft: color-mix(in oklch, var(--accent) 18%, var(--surface));
+  --accent-border: color-mix(in oklch, var(--accent) 40%, var(--surface));
+  --success-soft: color-mix(in oklch, var(--success) 14%, var(--surface));
+  --warning-soft: color-mix(in oklch, var(--warning) 13%, var(--surface));
+  --warning-border: color-mix(in oklch, var(--warning) 34%, var(--surface));
+  --danger-soft: color-mix(in oklch, var(--danger) 14%, var(--surface));
+  --danger-border: color-mix(in oklch, var(--danger) 36%, var(--surface));
+  --ring: color-mix(in oklch, var(--accent) 40%, transparent);
+  --vidro: color-mix(in oklch, var(--surface) 72%, transparent);
+  --inverso: oklch(0.32 0.016 262);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px rgb(0 0 0 / 0.5);
+  --shadow-modal: 0 2px 6px rgb(0 0 0 / 0.4), 0 24px 56px rgb(0 0 0 / 0.6);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-tema="sistema"] {
+    color-scheme: dark;
+  --bg: oklch(0.165 0.01 262);
+  --surface: oklch(0.2 0.012 262);
+  --surface-2: oklch(0.225 0.012 262);
+  --surface-3: oklch(0.255 0.013 262);
+  --border: oklch(0.3 0.014 262);
+  --border-soft: oklch(0.26 0.013 262);
+  --border-strong: oklch(0.42 0.016 262);
+  --text: oklch(0.95 0.005 262);
+  --text-2: oklch(0.84 0.01 262);
+  --text-3: oklch(0.73 0.012 262);
+  --text-4: oklch(0.62 0.014 262);
+  --accent: oklch(0.58 0.15 258);
+  --accent-hover: oklch(0.65 0.15 258);
+  --success: oklch(0.74 0.13 155);
+  --warning: oklch(0.8 0.12 75);
+  --warning-dot: oklch(0.8 0.13 75);
+  --danger: oklch(0.72 0.15 25);
+  --accent-soft: color-mix(in oklch, var(--accent) 18%, var(--surface));
+  --accent-border: color-mix(in oklch, var(--accent) 40%, var(--surface));
+  --success-soft: color-mix(in oklch, var(--success) 14%, var(--surface));
+  --warning-soft: color-mix(in oklch, var(--warning) 13%, var(--surface));
+  --warning-border: color-mix(in oklch, var(--warning) 34%, var(--surface));
+  --danger-soft: color-mix(in oklch, var(--danger) 14%, var(--surface));
+  --danger-border: color-mix(in oklch, var(--danger) 36%, var(--surface));
+  --ring: color-mix(in oklch, var(--accent) 40%, transparent);
+  --vidro: color-mix(in oklch, var(--surface) 72%, transparent);
+  --inverso: oklch(0.32 0.016 262);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px rgb(0 0 0 / 0.5);
+  --shadow-modal: 0 2px 6px rgb(0 0 0 / 0.4), 0 24px 56px rgb(0 0 0 / 0.6);
+  }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -9,19 +139,23 @@ body,
   height: 100%;
 }
 body {
-  background: #f5f6f8;
+  background: var(--bg);
   -webkit-font-smoothing: antialiased;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  color: #14181f;
-  font-size: 14px;
-  line-height: 1.45;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: var(--font);
+  font-feature-settings: "cv11", "ss01";
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  font-size: 13.5px;
+  line-height: 1.5;
 }
 a {
-  color: #0a4d9e;
+  color: var(--accent);
   text-decoration: none;
 }
 a:hover {
-  color: #083c7c;
+  color: var(--accent-hover);
+  text-decoration: underline;
 }
 input,
 button,
@@ -36,43 +170,86 @@ button {
   cursor: pointer;
 }
 ::placeholder {
-  color: #9aa1ac;
+  color: var(--text-4);
+}
+::selection {
+  background: color-mix(in oklch, var(--accent) 22%, transparent);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+h1,
+h2,
+h3 {
+  letter-spacing: -0.01em;
 }
 
+/* Navegação lateral */
+.ol-nav-item {
+  transition: background 0.12s ease, color 0.12s ease;
+}
 .ol-nav-item:hover {
-  background: #1a2333;
-  color: #fff;
+  background: var(--surface-3);
+  color: var(--text);
+}
+.ol-nav-item[data-ativo="1"],
+.ol-nav-item[data-ativo="1"]:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 .ol-modo:hover {
-  filter: brightness(0.97);
+  background: var(--surface);
+}
+.ol-btn-primary {
+  transition: background 0.12s ease;
 }
 .ol-btn-primary:hover {
-  filter: brightness(0.92);
+  background: var(--accent-hover) !important;
+}
+.ol-btn-secondary {
+  transition: border-color 0.12s ease, background 0.12s ease;
 }
 .ol-btn-secondary:hover {
-  border-color: #0a4d9e;
+  border-color: var(--border-strong) !important;
+  background: var(--surface-2);
 }
 .ol-catalogo-card:hover {
-  border-color: #0a4d9e;
-  background: #f7fafd;
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 .ol-stepper:hover {
-  border-color: #0a4d9e;
-  color: #0a4d9e;
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .ol-remover:hover {
-  color: #b4453c;
+  color: var(--danger);
 }
 .ol-ajuda:hover {
-  color: #3c4453;
-  background: #f1f3f6;
+  color: var(--text);
+  background: var(--surface-3);
+}
+.ol-row {
+  transition: background 0.1s ease;
 }
 .ol-row:hover {
-  background: #fafbfc;
+  background: var(--surface-2);
+}
+.ol-link-acao:hover {
+  text-decoration: underline;
 }
 .ol-input:focus,
-.ol-select:focus {
-  border-color: #0a4d9e;
+.ol-select:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--ring);
+  outline: none;
+}
+.ol-num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 @keyframes ol-spin {
@@ -98,7 +275,8 @@ button {
 }
 
 .ol-page {
-  padding: 24px 28px 40px 28px;
+  padding: 24px 32px 48px 32px;
+  max-width: 1320px;
 }
 @media (max-width: 640px) {
   .ol-page {
@@ -149,5 +327,147 @@ button {
   }
   .ol-tour-destaque {
     transition: none;
+  }
+}
+
+/* ── v2: detalhes de interface moderna ───────────────────────────── */
+html {
+  accent-color: var(--accent);
+  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-width: thin;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+
+/* Barra superior de vidro: o conteúdo rola por baixo dela. */
+.ol-topo {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--vidro);
+  -webkit-backdrop-filter: saturate(1.6) blur(14px);
+  backdrop-filter: saturate(1.6) blur(14px);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ol-topo {
+    background: var(--surface);
+  }
+}
+
+/* Campo de busca e comando (Ctrl K), no estilo Linear e Raycast. */
+.ol-busca {
+  transition: border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+.ol-busca:hover {
+  border-color: var(--border-strong) !important;
+  background: var(--surface) !important;
+}
+.ol-kbd {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  padding: 0 5px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  background: var(--surface);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .ol-busca-texto,
+  .ol-busca .ol-kbd {
+    display: none;
+  }
+}
+
+/* Linha da tabela: densidade e destaque quando há algo marcado nela. */
+.ol-row:has(input[type="checkbox"]:checked) {
+  background: var(--accent-soft);
+}
+
+/* Item ativo do menu ganha um traço de cor à esquerda. */
+.ol-nav-item[data-ativo="1"]::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
+}
+
+/* Indicadores que se reorganizam pelo espaço do próprio bloco. */
+.ol-kpis {
+  container-type: inline-size;
+}
+.ol-kpis-grade {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@container (max-width: 720px) {
+  .ol-kpis-grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.ol-kpi {
+  transition: background 0.12s ease;
+}
+.ol-kpi:hover {
+  background: var(--surface-2);
+}
+
+/* Cartão de sugestão: o lugar onde a IA e as regras do sistema falam. */
+.ol-insight {
+  position: relative;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in oklch, var(--accent) 10%, transparent), transparent 55%),
+    var(--surface);
+  border: 1px solid var(--accent-border);
+}
+
+/* Esqueleto de carregamento: mostra a forma da tela em vez de "Carregando…". */
+@keyframes ol-brilho {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+.ol-esqueleto {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--surface-3) 25%, var(--surface-2) 50%, var(--surface-3) 75%);
+  background-size: 200% 100%;
+  animation: ol-brilho 1.4s ease-in-out infinite;
+}
+
+/* Troca de tela com entrada suave. */
+/* Só opacidade: um transform aqui mudaria a referência das janelas fixas. */
+@keyframes ol-entra {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.ol-tela {
+  animation: ol-entra 0.18s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ol-tela,
+  .ol-esqueleto {
+    animation: none;
   }
 }

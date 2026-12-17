@@ -72,8 +72,8 @@ export default function Configuracoes() {
         if (!itens.length) return null;
         return (
           <div key={secao.titulo}>
-            <div style={{ fontSize: 12, color: "#8A929E", letterSpacing: ".05em", textTransform: "uppercase", marginBottom: 6 }}>{secao.titulo}</div>
-            {secao.descricao && <div style={{ fontSize: 12.5, color: "#98A0AC", marginBottom: 10 }}>{secao.descricao}</div>}
+            <div style={{ fontSize: 12, color: "var(--text-4)", marginBottom: 6 }}>{secao.titulo}</div>
+            {secao.descricao && <div style={{ fontSize: 12.5, color: "var(--text-4)", marginBottom: 10 }}>{secao.descricao}</div>}
             <Card style={{ padding: 0 }}>
               {itens.map((item, i) => (
                 <Tracked
@@ -88,12 +88,12 @@ export default function Configuracoes() {
                     flexDirection: "column",
                     gap: 2,
                     padding: "13px 16px",
-                    borderBottom: i < itens.length - 1 ? "1px solid #EEF0F3" : "none",
+                    borderBottom: i < itens.length - 1 ? "1px solid var(--border-soft)" : "none",
                     cursor: "pointer",
                   }}
                 >
                   <span style={{ fontSize: 13.5, fontWeight: 500 }}>{item.label}</span>
-                  <span style={{ fontSize: 12, color: "#8A929E" }}>{item.descricao}</span>
+                  <span style={{ fontSize: 12, color: "var(--text-4)" }}>{item.descricao}</span>
                 </Tracked>
               ))}
             </Card>

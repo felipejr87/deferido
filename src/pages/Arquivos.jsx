@@ -73,9 +73,8 @@ export default function Arquivos() {
   return (
     <Page>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, gap: 12, flexWrap: "wrap" }}>
-        <div style={{ fontSize: 12.5, color: "#8A929E" }}>
-          Upload local nesta demo — em produção vai para Supabase Storage, bucket por escritório. Reenviar um arquivo com
-          o mesmo nome cria uma nova versão, sem sobrescrever.
+        <div style={{ fontSize: 12.5, color: "var(--text-4)" }}>
+          Reenviar um arquivo com o mesmo nome cria uma nova versão, sem sobrescrever a anterior.
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           <input ref={inputRef} type="file" accept={TIPOS_PERMITIDOS.join(",")} style={{ display: "none" }} onChange={(e) => onFiles(e.target.files)} />
@@ -88,10 +87,10 @@ export default function Arquivos() {
         </div>
       </div>
 
-      {erro && <div style={{ background: "#FBEDEC", color: "#A33F36", borderRadius: 8, padding: "10px 12px", fontSize: 12.5, marginBottom: 14 }}>{erro}</div>}
+      {erro && <div style={{ background: "var(--danger-soft)", color: "var(--danger)", borderRadius: 6, padding: "10px 12px", fontSize: 12.5, marginBottom: 14 }}>{erro}</div>}
 
       {pendente && (
-        <div style={{ background: "#fff", border: "1px solid #E4E7EC", borderRadius: 9, padding: 18, marginBottom: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+        <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 6, padding: 18, marginBottom: 16, display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={{ fontSize: 13, fontWeight: 600 }}>{pendente.file.name}</div>
 
           <Field label="Tipo de documento">
@@ -116,13 +115,13 @@ export default function Arquivos() {
           )}
 
           {pendente.erroExtracao && (
-            <div style={{ fontSize: 12.5, color: "#8A5A0B", background: "#FDF9F1", border: "1px solid #F0DFC0", borderRadius: 8, padding: "10px 12px" }}>
+            <div style={{ fontSize: 12.5, color: "var(--warning)", background: "var(--warning-soft)", border: "1px solid var(--warning-border)", borderRadius: 6, padding: "10px 12px" }}>
               {pendente.erroExtracao} Preencha manualmente abaixo — o card de confirmação é o mesmo dos dois caminhos.
             </div>
           )}
 
           {pendente.metodo === "ocr" && (
-            <div style={{ fontSize: 12.5, color: "#1F6F4C", background: "#EAF6EE", borderRadius: 8, padding: "10px 12px" }}>
+            <div style={{ fontSize: 12.5, color: "var(--success)", background: "var(--success-soft)", borderRadius: 6, padding: "10px 12px" }}>
               Extraído automaticamente — revise os campos antes de confirmar.
             </div>
           )}
@@ -176,26 +175,26 @@ export default function Arquivos() {
             <Th>Enviado por</Th>
             <Th>Quando</Th>
           </Table>
-          <div style={{ background: "#fff", border: "1px solid #E4E7EC", borderTop: "none", borderRadius: "0 0 9px 9px", overflowX: "auto" }}>
+          <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderTop: "none", borderRadius: "0 0 9px 9px", overflowX: "auto" }}>
             {arquivos.map((a) => (
               <Row key={a.id} cols={gridCols}>
                 <div style={{ fontWeight: 500, fontSize: 13, display: "flex", alignItems: "center", gap: 6 }}>
                   {a.nome}
                   {a.dadosExtraidos && (
-                    <Badge bg={a.metodoExtracao === "ocr" ? "#EAF6EE" : "#F1F3F6"} fg={a.metodoExtracao === "ocr" ? "#1F6F4C" : "#5C6675"}>
+                    <Badge bg={a.metodoExtracao === "ocr" ? "var(--success-soft)" : "var(--surface-3)"} fg={a.metodoExtracao === "ocr" ? "var(--success)" : "var(--text-3)"}>
                       {a.metodoExtracao === "ocr" ? "dados por OCR" : "dados manuais"}
                     </Badge>
                   )}
                 </div>
-                <div style={{ fontSize: 12.5, color: "#4B5563" }}>{a.cliente}</div>
-                <div style={{ fontSize: 12, color: "#8A929E" }}>{a.tamanho}</div>
-                <div style={{ fontSize: 12, color: "#8A929E" }}>v{a.versao}</div>
+                <div style={{ fontSize: 12.5, color: "var(--text-3)" }}>{a.cliente}</div>
+                <div style={{ fontSize: 12, color: "var(--text-4)" }}>{a.tamanho}</div>
+                <div style={{ fontSize: 12, color: "var(--text-4)" }}>v{a.versao}</div>
                 <div>
-                  <Badge bg={a.enviadoPor === "cliente" ? "#EAF1FB" : "#F1F3F6"} fg={a.enviadoPor === "cliente" ? "#0A4D9E" : "#5C6675"}>
+                  <Badge bg={a.enviadoPor === "cliente" ? "var(--accent-soft)" : "var(--surface-3)"} fg={a.enviadoPor === "cliente" ? "var(--accent)" : "var(--text-3)"}>
                     {a.enviadoPor === "cliente" ? "Cliente" : "Escritório"}
                   </Badge>
                 </div>
-                <div style={{ fontSize: 12, color: "#8A929E" }}>{a.criadoEm}</div>
+                <div style={{ fontSize: 12, color: "var(--text-4)" }}>{a.criadoEm}</div>
               </Row>
             ))}
           </div>

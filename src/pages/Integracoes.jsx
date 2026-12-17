@@ -17,22 +17,22 @@ export default function Integracoes() {
   return (
     <Page style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 640 }}>
       <Card>
-        <SectionTitle action={<Badge bg="#EAF6EE" fg="#1F6F4C">real, sem chave</Badge>}>Consulta de CNPJ e CEP</SectionTitle>
-        <div style={{ fontSize: 12.5, color: "#6B7480" }}>
+        <SectionTitle action={<Badge bg="var(--success-soft)" fg="var(--success)">real, sem chave</Badge>}>Consulta de CNPJ e CEP</SectionTitle>
+        <div style={{ fontSize: 12.5, color: "var(--text-3)" }}>
           BrasilAPI (CNPJ) e ViaCEP (endereço) — únicas integrações desta demo conectadas de verdade a um serviço
           externo, porque são APIs públicas sem autenticação. Usadas em Nova proposta e no Onboarding.
         </div>
       </Card>
 
       <Card>
-        <SectionTitle action={<Badge bg="#F1F3F6" fg="#5C6675">não conectado</Badge>}>Asaas (pagamento)</SectionTitle>
+        <SectionTitle action={<Badge bg="var(--surface-3)" fg="var(--text-3)">não conectado</Badge>}>Asaas (pagamento)</SectionTitle>
         <Field label="Chave de API" hint="Boleto, Pix, cartão e recorrência. Salva apenas localmente nesta demo.">
           <TrackedInput tag="integracoes_asaas_key" style={inputStyle} value={asaasKey} onChange={(e) => setAsaasKey(e.target.value)} placeholder="$aact_..." />
         </Field>
       </Card>
 
       <Card>
-        <SectionTitle action={<Badge bg="#F1F3F6" fg="#5C6675">não conectado</Badge>}>WhatsApp (Z-API / Evolution API)</SectionTitle>
+        <SectionTitle action={<Badge bg="var(--surface-3)" fg="var(--text-3)">não conectado</Badge>}>WhatsApp (Z-API / Evolution API)</SectionTitle>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
           <Field label="Instância">
             <TrackedInput tag="integracoes_zapi_instancia" style={inputStyle} value={zapiInstancia} onChange={(e) => setZapiInstancia(e.target.value)} />
@@ -43,9 +43,9 @@ export default function Integracoes() {
         </div>
       </Card>
 
-      <Card style={{ borderColor: "#F0DFC0", background: "#FDF9F1" }}>
+      <Card style={{ borderColor: "var(--warning-border)", background: "var(--warning-soft)" }}>
         <SectionTitle>Certificado digital A1 dos clientes</SectionTitle>
-        <div style={{ fontSize: 12.5, color: "#8A5A0B" }}>
+        <div style={{ fontSize: 12.5, color: "var(--warning)" }}>
           Não implementado por decisão de escopo — a própria spec pede avaliar o risco antes de guardar certificado de
           cliente no sistema. Se decidir seguir, precisa de criptografia em repouso, KMS dedicado e política de acesso
           restrita, não só uma tabela a mais.

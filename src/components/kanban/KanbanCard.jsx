@@ -26,14 +26,14 @@ export default function KanbanCard({ lead, arrastando, onAbrir, onAcao, onDeclin
       onDragEnd={onDragEnd}
       onClick={() => onAbrir(lead)}
       style={{
-        background: "#fff",
-        border: `1.5px solid ${vencida ? "#F2C3BE" : "#E2E2E2"}`,
-        borderRadius: 11,
+        background: "var(--surface)",
+        border: `1px solid ${vencida ? "var(--danger-border)" : "var(--border)"}`,
+        borderRadius: 6,
         padding: 12,
         display: "flex",
         flexDirection: "column",
         gap: 9,
-        boxShadow: "0 1px 2px rgba(0,0,0,.04)",
+        boxShadow: "0 1px 1px rgba(16,24,40,.04)",
         cursor: "pointer",
         opacity: arrastando ? 0.4 : 1,
         transition: "border-color .12s ease",
@@ -42,9 +42,9 @@ export default function KanbanCard({ lead, arrastando, onAbrir, onAcao, onDeclin
     >
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 6, minWidth: 0, flex: 1 }}>
-          <div style={{ fontSize: 14.5, fontWeight: 700, letterSpacing: "-.01em", lineHeight: 1.25 }}>{lead.nome}</div>
+          <div style={{ fontSize: 13.5, fontWeight: 600, lineHeight: 1.3 }}>{lead.nome}</div>
           <div>
-            <span style={{ display: "inline-block", padding: "2px 8px", borderRadius: 5, background: "#F1F1F1", fontSize: 11, fontWeight: 700 }}>
+            <span style={{ display: "inline-block", padding: "2px 8px", borderRadius: 4, background: "var(--surface-3)", color: "var(--text-2)", fontSize: 12, fontWeight: 500 }}>
               {lead.servicoNome || "Serviço a definir"}
             </span>
           </div>
@@ -55,14 +55,14 @@ export default function KanbanCard({ lead, arrastando, onAbrir, onAcao, onDeclin
             tag="kanban_card_menu"
             data={{ lead_id: lead.id }}
             onClick={pararPropagacao(() => setMenuAberto((v) => !v))}
-            style={{ width: 24, height: 24, borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center", color: "#8C8C8C", cursor: "pointer" }}
+            style={{ width: 24, height: 24, borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--text-4)", cursor: "pointer" }}
           >
             <MoreHorizontal size={15} strokeWidth={2.5} />
           </Tracked>
           {menuAberto && (
             <div
               onClick={pararPropagacao(() => {})}
-              style={{ position: "absolute", top: 26, right: 0, zIndex: 20, background: "#fff", border: "1px solid #E2E2E2", borderRadius: 9, boxShadow: "0 8px 24px rgba(0,0,0,.15)", minWidth: 160, overflow: "hidden" }}
+              style={{ position: "absolute", top: 26, right: 0, zIndex: 20, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 6, boxShadow: "0 8px 24px rgba(0,0,0,.15)", minWidth: 160, overflow: "hidden" }}
             >
               <Tracked
                 as="div"
@@ -82,7 +82,7 @@ export default function KanbanCard({ lead, arrastando, onAbrir, onAcao, onDeclin
                   setMenuAberto(false);
                   onDeclinar(lead);
                 })}
-                style={{ padding: "10px 13px", fontSize: 13, fontWeight: 600, cursor: "pointer", color: "#C62828" }}
+                style={{ padding: "10px 13px", fontSize: 13, fontWeight: 600, cursor: "pointer", color: "var(--danger)" }}
               >
                 Declinar lead
               </Tracked>
@@ -93,25 +93,25 @@ export default function KanbanCard({ lead, arrastando, onAbrir, onAcao, onDeclin
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
         {lead.proposta ? (
-          <span style={{ fontSize: 15, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{brl(lead.proposta.total)}</span>
+          <span style={{ fontSize: 15, fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{brl(lead.proposta.total)}</span>
         ) : (
-          <span style={{ fontSize: 15, fontWeight: 700, color: "#9B9B9B" }}>sem valor</span>
+          <span style={{ fontSize: 15, fontWeight: 600, color: "var(--text-4)" }}>sem valor</span>
         )}
         <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-          <div style={{ width: 22, height: 22, borderRadius: "50%", background: paleta.bg, color: paleta.fg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 800 }} title={lead.responsavelNome}>
+          <div style={{ width: 22, height: 22, borderRadius: "50%", background: paleta.bg, color: paleta.fg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 600 }} title={lead.responsavelNome}>
             {iniciais(lead.responsavelNome)}
           </div>
-          <span style={{ padding: "2px 7px", borderRadius: 5, fontSize: 11, fontWeight: 700, fontVariantNumeric: "tabular-nums", background: corDias.bg, color: corDias.fg }}>
+          <span style={{ padding: "2px 7px", borderRadius: 5, fontSize: 11, fontWeight: 600, fontVariantNumeric: "tabular-nums", background: corDias.bg, color: corDias.fg }}>
             {textoDias(dias)}
           </span>
         </div>
       </div>
 
       {selo && (
-        <div style={{ padding: "6px 9px", borderRadius: 7, fontSize: 11.5, fontWeight: 700, background: selo.bg, color: selo.fg }}>{selo.texto}</div>
+        <div style={{ padding: "6px 9px", borderRadius: 6, fontSize: 11.5, fontWeight: 600, background: selo.bg, color: selo.fg }}>{selo.texto}</div>
       )}
       {lead.coluna === "contrato_assinado" && (
-        <div style={{ padding: "6px 9px", borderRadius: 7, fontSize: 11.5, fontWeight: 700, background: "#E8F6ED", color: "#1F6F4C" }}>Enviado para operação</div>
+        <div style={{ padding: "6px 9px", borderRadius: 6, fontSize: 11.5, fontWeight: 600, background: "var(--success-soft)", color: "var(--success)" }}>Enviado para operação</div>
       )}
 
       {lead.coluna === "negociacao" && <ChecklistNegociacao lead={lead} />}
@@ -129,19 +129,19 @@ function ChecklistNegociacao({ lead }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
-        <span style={{ fontSize: 11.5, fontWeight: 600, color: "#6E6E6E" }}>{preenchidos}/{CAMPOS_PROPOSTA.length} dados para proposta</span>
-        <span style={{ fontSize: 11.5, fontWeight: 600, color: "#6E6E6E" }}>{pct}%</span>
+        <span style={{ fontSize: 11.5, fontWeight: 600, color: "var(--text-3)" }}>{preenchidos}/{CAMPOS_PROPOSTA.length} dados para proposta</span>
+        <span style={{ fontSize: 11.5, fontWeight: 600, color: "var(--text-3)" }}>{pct}%</span>
       </div>
-      <div style={{ height: 4, borderRadius: 3, background: "#EDEDED", overflow: "hidden" }}>
-        <div style={{ height: "100%", width: `${pct}%`, background: "#0A4D9E" }} />
+      <div style={{ height: 4, borderRadius: 3, background: "var(--border-soft)", overflow: "hidden" }}>
+        <div style={{ height: "100%", width: `${pct}%`, background: "var(--accent)" }} />
       </div>
     </div>
   );
 }
 
 function BotaoAcao({ lead, onAcao, pararPropagacao }) {
-  const primario = { flex: 1, padding: "9px 10px", borderRadius: 8, fontSize: 12.5, fontWeight: 700, textAlign: "center", cursor: "pointer", background: "#0A4D9E", color: "#fff" };
-  const secundario = { ...primario, background: "#fff", color: "#0B0B0B", border: "1.5px solid #E2E2E2" };
+  const primario = { flex: 1, padding: "9px 10px", borderRadius: 6, fontSize: 12.5, fontWeight: 600, textAlign: "center", cursor: "pointer", background: "var(--accent)", color: "#fff" };
+  const secundario = { ...primario, background: "var(--surface)", color: "var(--text)", border: "1px solid var(--border)" };
 
   if (lead.coluna === "prospectado") {
     return (

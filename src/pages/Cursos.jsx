@@ -32,16 +32,16 @@ export default function Cursos() {
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
           <div>
             <div style={{ fontSize: 13, fontWeight: 600 }}>{MATRICULA_DEMO.curso}</div>
-            <div style={{ fontSize: 12.5, color: "#8A929E" }}>
+            <div style={{ fontSize: 12.5, color: "var(--text-4)" }}>
               Matrícula de {MATRICULA_DEMO.cliente} · token {MATRICULA_DEMO.token}
             </div>
           </div>
-          <Badge bg="#EAF1FB" fg="#0A4D9E">
+          <Badge bg="var(--accent-soft)" fg="var(--accent)">
             {percent}% concluído
           </Badge>
         </div>
-        <div style={{ height: 4, borderRadius: 3, background: "#EDEFF3", overflow: "hidden", marginTop: 12 }}>
-          <div style={{ height: "100%", background: escritorio.corPrimaria, width: `${percent}%` }} />
+        <div style={{ height: 4, borderRadius: 3, background: "var(--border-soft)", overflow: "hidden", marginTop: 12 }}>
+          <div style={{ height: "100%", background: "var(--accent)", width: `${percent}%` }} />
         </div>
       </Card>
 
@@ -52,7 +52,7 @@ export default function Cursos() {
             {m.aulas.map((a) => {
               const ok = progresso.includes(a.id);
               return (
-                <div key={a.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderBottom: "1px solid #EEF0F3" }}>
+                <div key={a.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderBottom: "1px solid var(--border-soft)" }}>
                   <Tracked
                     as="div"
                     tag="aula_toggle"
@@ -63,8 +63,8 @@ export default function Cursos() {
                       height: 20,
                       flex: "0 0 20px",
                       borderRadius: 5,
-                      border: `1.5px solid ${ok ? "#1F6F4C" : "#DDE1E7"}`,
-                      background: ok ? "#1F6F4C" : "#fff",
+                      border: `1px solid ${ok ? "var(--success)" : "var(--border)"}`,
+                      background: ok ? "var(--success)" : "var(--surface)",
                       color: "#fff",
                       display: "flex",
                       alignItems: "center",
@@ -76,8 +76,8 @@ export default function Cursos() {
                     {ok ? "✓" : ""}
                   </Tracked>
                   <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
-                    <div style={{ fontSize: 13.5, textDecoration: ok ? "line-through" : "none", color: ok ? "#6B7480" : "#14181F" }}>{a.titulo}</div>
-                    <div style={{ fontSize: 11.5, color: "#98A0AC" }}>
+                    <div style={{ fontSize: 13.5, textDecoration: ok ? "line-through" : "none", color: ok ? "var(--text-3)" : "var(--text)" }}>{a.titulo}</div>
+                    <div style={{ fontSize: 11.5, color: "var(--text-4)" }}>
                       {TIPO_LABEL[a.tipo]} · {a.duracaoMin} min
                     </div>
                   </div>
@@ -90,11 +90,11 @@ export default function Cursos() {
 
       <Card style={{ textAlign: "center" }}>
         {certificadoLiberado ? (
-          <Tracked as="div" tag="curso_emitir_certificado" onClick={emitirCertificado} className="ol-btn-primary" style={{ display: "inline-block", padding: "11px 22px", borderRadius: 7, background: escritorio.corPrimaria, color: "#fff", fontSize: 13, fontWeight: 500, cursor: "pointer" }}>
+          <Tracked as="div" tag="curso_emitir_certificado" onClick={emitirCertificado} className="ol-btn-primary" style={{ display: "inline-block", padding: "11px 22px", borderRadius: 6, background: "var(--accent)", color: "#fff", fontSize: 13, fontWeight: 500, cursor: "pointer" }}>
             Emitir certificado de conclusão
           </Tracked>
         ) : (
-          <div style={{ fontSize: 12.5, color: "#8A929E" }}>Conclua todas as aulas para liberar o certificado.</div>
+          <div style={{ fontSize: 12.5, color: "var(--text-4)" }}>Conclua todas as aulas para liberar o certificado.</div>
         )}
       </Card>
     </Page>

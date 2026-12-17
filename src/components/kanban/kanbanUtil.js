@@ -16,9 +16,9 @@ export function textoDias(dias) {
 }
 
 export function corBadgeDias(dias) {
-  if (dias > LIMITE_VERMELHO_DIAS) return { bg: "#FDECEA", fg: "#C62828" };
-  if (dias > LIMITE_AMARELO_DIAS) return { bg: "#FFF6D8", fg: "#8A5A00" };
-  return { bg: "#F1F1F1", fg: "#6E6E6E" };
+  if (dias > LIMITE_VERMELHO_DIAS) return { bg: "var(--danger-soft)", fg: "var(--danger)" };
+  if (dias > LIMITE_AMARELO_DIAS) return { bg: "var(--warning-soft)", fg: "var(--warning)" };
+  return { bg: "var(--border-soft)", fg: "var(--text-3)" };
 }
 
 // Selo de validade da proposta (só existe quando lead.proposta.validade
@@ -26,16 +26,16 @@ export function corBadgeDias(dias) {
 export function seloValidade(validadeIso) {
   if (!validadeIso) return null;
   const dias = Math.ceil((new Date(validadeIso).getTime() - Date.now()) / 86400000);
-  if (dias < 0) return { texto: "Proposta vencida", bg: "#FDECEA", fg: "#C62828", vencida: true };
-  if (dias === 0) return { texto: "Vence hoje", bg: "#FDECEA", fg: "#C62828", vencida: true };
-  if (dias <= 2) return { texto: `Vence em ${dias} dia${dias > 1 ? "s" : ""}`, bg: "#FFF6D8", fg: "#8A5A00", vencida: false };
-  return { texto: `Vence em ${dias} dias`, bg: "#F1F1F1", fg: "#6E6E6E", vencida: false };
+  if (dias < 0) return { texto: "Proposta vencida", bg: "var(--danger-soft)", fg: "var(--danger)", vencida: true };
+  if (dias === 0) return { texto: "Vence hoje", bg: "var(--danger-soft)", fg: "var(--danger)", vencida: true };
+  if (dias <= 2) return { texto: `Vence em ${dias} dia${dias > 1 ? "s" : ""}`, bg: "var(--warning-soft)", fg: "var(--warning)", vencida: false };
+  return { texto: `Vence em ${dias} dias`, bg: "var(--border-soft)", fg: "var(--text-3)", vencida: false };
 }
 
 const PALETAS_AVATAR = [
-  { bg: "#0B0B0B", fg: "#FFFFFF" },
-  { bg: "#0A4D9E", fg: "#FFFFFF" },
-  { bg: "#E4ECF7", fg: "#0A4D9E" },
+  { bg: "var(--text)", fg: "#FFFFFF" },
+  { bg: "var(--accent)", fg: "#FFFFFF" },
+  { bg: "#E4ECF7", fg: "var(--accent)" },
 ];
 
 export function paletaAvatar(id) {
@@ -72,11 +72,11 @@ export const DICAS_COLUNA_VAZIA = {
 };
 
 export const MARCADOR_COLUNA = {
-  prospectado: "#0B0B0B",
-  negociacao: "#0B0B0B",
-  proposta_enviada: "#0B0B0B",
+  prospectado: "var(--text)",
+  negociacao: "var(--text)",
+  proposta_enviada: "var(--text)",
   proposta_aceita: "#7FA8D9",
-  contrato_assinado: "#0A4D9E",
+  contrato_assinado: "var(--accent)",
 };
 
 export const MOTIVOS_PERDA = ["Preço", "Sem resposta", "Fechou com concorrente", "Outro"];

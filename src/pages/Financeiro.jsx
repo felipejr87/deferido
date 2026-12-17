@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Page, Card, EstadoVazio, Explicacao, StatusBadge, Badge } from "../components/ui.jsx";
+import { Page, Card, EstadoVazio, Explicacao, StatusBadge, Badge, Carregando } from "../components/ui.jsx";
 import { buscarCobrancasReais } from "../lib/data.js";
 import { brl } from "../data/mock.js";
 import { emQuantoTempo } from "../lib/vocabulario.js";
@@ -26,16 +26,16 @@ export default function Financeiro() {
     <Page style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <Explicacao chave="financeiro">O que você tem a receber, o que já entrou e o que está atrasado.</Explicacao>
 
-      {cobrancas !== null && !real && <Badge bg="#F1F3F6" fg="#5C6675">dados de exemplo (offline)</Badge>}
+      {cobrancas !== null && !real && <Badge bg="var(--warning-soft)" fg="var(--warning)">Dados de exemplo</Badge>}
 
       {cobrancas !== null && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 14 }}>
           <Kpi label="A receber" valor={brl(aReceber)} nota={`${pendentes.length} cobrança${pendentes.length !== 1 ? "s" : ""} em aberto`} />
-          <Kpi label="Atrasadas" valor={String(atrasadas.length)} nota={atrasadas.length ? "cobrar hoje" : "nenhuma"} cor={atrasadas.length ? "#A33F36" : undefined} />
+          <Kpi label="Atrasadas" valor={String(atrasadas.length)} nota={atrasadas.length ? "cobrar hoje" : "nenhuma"} cor={atrasadas.length ? "var(--danger)" : undefined} />
         </div>
       )}
 
-      {cobrancas === null && <Card style={{ color: "#8A929E", fontSize: 13 }}>Carregando…</Card>}
+      {cobrancas === null && <Carregando linhas={4} />}
 
       {cobrancas !== null && cobrancas.length === 0 && (
         <Card>
@@ -52,7 +52,7 @@ export default function Financeiro() {
             <Card key={c.id} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 16px" }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 13.5, fontWeight: 600 }}>{c.cliente}</div>
-                <div style={{ fontSize: 12, color: "#8A929E", marginTop: 2 }}>{c.descricao} · {emQuantoTempo(c.vencimento)}</div>
+                <div style={{ fontSize: 12, color: "var(--text-4)", marginTop: 2 }}>{c.descricao} · {emQuantoTempo(c.vencimento)}</div>
               </div>
               <div style={{ fontSize: 14, fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{brl(c.valor)}</div>
               <StatusBadge entidade="cobranca" status={c.status} />
@@ -66,10 +66,10 @@ export default function Financeiro() {
 
 function Kpi({ label, valor, nota, cor }) {
   return (
-    <div style={{ background: "#fff", border: "1px solid #E4E7EC", borderRadius: 9, padding: "15px 16px", display: "flex", flexDirection: "column", gap: 7 }}>
-      <div style={{ fontSize: 11.5, color: "#8A929E", letterSpacing: ".04em", textTransform: "uppercase" }}>{label}</div>
+    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 6, padding: "15px 16px", display: "flex", flexDirection: "column", gap: 7 }}>
+      <div style={{ fontSize: 12.5, color: "var(--text-4)" }}>{label}</div>
       <div style={{ fontSize: 22, fontWeight: 600, letterSpacing: "-.02em", fontVariantNumeric: "tabular-nums", color: cor }}>{valor}</div>
-      <div style={{ fontSize: 12, color: "#6B7480" }}>{nota}</div>
+      <div style={{ fontSize: 12, color: "var(--text-3)" }}>{nota}</div>
     </div>
   );
 }

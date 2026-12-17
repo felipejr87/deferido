@@ -41,7 +41,7 @@ import { useAuth } from "./context/AuthContext.jsx";
 function RequireAuth({ children }) {
   const { isAuthenticated, carregando } = useAuth();
   if (carregando) {
-    return <div style={{ minHeight: "100vh", background: "#0E1420" }} />;
+    return <div style={{ minHeight: "100vh", background: "var(--bg)" }} />;
   }
   return isAuthenticated ? children : <Navigate to="/login" replace />;
 }

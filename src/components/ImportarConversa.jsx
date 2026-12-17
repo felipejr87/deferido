@@ -80,17 +80,17 @@ export default function ImportarConversa({ onFechar }) {
   };
 
   return (
-    <div style={{ background: "#fff", border: "1px solid #E4E7EC", borderRadius: 9, padding: 18, marginBottom: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 6, padding: 18, marginBottom: 16, display: "flex", flexDirection: "column", gap: 12 }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
         <div style={{ fontSize: 13, fontWeight: 600 }}>Importar conversa (WhatsApp)</div>
-        <Tracked as="div" tag="conversa_fechar" onClick={onFechar} style={{ fontSize: 12, color: "#8A929E", cursor: "pointer" }}>
+        <Tracked as="div" tag="conversa_fechar" onClick={onFechar} style={{ fontSize: 12, color: "var(--text-4)", cursor: "pointer" }}>
           fechar
         </Tracked>
       </div>
-      <div style={{ fontSize: 11.5, color: "#98A0AC" }}>
+      <div style={{ fontSize: 11.5, color: "var(--text-4)" }}>
         {supabaseConectado
           ? "Extração via Claude (Edge Function extrair-lead) — cai pra regras locais se a chamada falhar. Revise antes de usar."
-          : "Supabase não conectado nesta sessão — usando extração local por regras. Revise antes de usar."}
+          : "Leitura automática simplificada. Revise os campos antes de usar."}
       </div>
       <TrackedInput
         as="textarea"
@@ -99,7 +99,7 @@ export default function ImportarConversa({ onFechar }) {
         onChange={(e) => { setConversa(e.target.value); setExtraido(null); }}
         placeholder={PLACEHOLDER}
         rows={6}
-        style={{ width: "100%", padding: 10, border: "1px solid #DDE1E7", borderRadius: 6, fontSize: 13, fontFamily: "inherit", resize: "vertical" }}
+        style={{ width: "100%", padding: 10, border: "1px solid var(--border)", borderRadius: 6, fontSize: 13, fontFamily: "inherit", resize: "vertical" }}
       />
       {!extraido && (
         <SecondaryButton tag="conversa_extrair_btn" onClick={extrair}>
@@ -108,9 +108,9 @@ export default function ImportarConversa({ onFechar }) {
       )}
 
       {extraido && (
-        <div style={{ border: "1px solid #E4E7EC", borderRadius: 8, padding: 14, display: "flex", flexDirection: "column", gap: 8 }}>
+        <div style={{ border: "1px solid var(--border)", borderRadius: 6, padding: 14, display: "flex", flexDirection: "column", gap: 8 }}>
           <div>
-            <Badge bg={extraido.metodo === "ia" ? "#EAF6EE" : "#F1F3F6"} fg={extraido.metodo === "ia" ? "#1F6F4C" : "#5C6675"}>
+            <Badge bg={extraido.metodo === "ia" ? "var(--success-soft)" : "var(--surface-3)"} fg={extraido.metodo === "ia" ? "var(--success)" : "var(--text-3)"}>
               {extraido.metodo === "ia" ? "extraído por IA" : "extração local (regras)"}
             </Badge>
           </div>
@@ -136,8 +136,8 @@ export default function ImportarConversa({ onFechar }) {
 function Linha({ label, valor }) {
   return (
     <div style={{ fontSize: 12.5, display: "flex", gap: 6 }}>
-      <span style={{ color: "#8A929E", minWidth: 110 }}>{label}:</span>
-      <span style={{ color: valor ? "#14181F" : "#B4BBC4" }}>{valor || "não identificado"}</span>
+      <span style={{ color: "var(--text-4)", minWidth: 110 }}>{label}:</span>
+      <span style={{ color: valor ? "var(--text)" : "var(--border-strong)" }}>{valor || "não identificado"}</span>
     </div>
   );
 }

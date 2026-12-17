@@ -213,7 +213,7 @@ export default function CommandBar() {
         data-track="commandbar_hint"
         onClick={() => { track("commandbar_abrir", { via: "clique" }); setAberto(true); }}
         size={16}
-        style={{ position: "fixed", bottom: 20, right: 76, width: 44, height: 44, padding: 13, boxSizing: "border-box", borderRadius: "50%", background: "#0A4D9E", color: "#fff", boxShadow: "0 6px 20px rgba(0,0,0,.25)", cursor: "pointer", zIndex: 1000 }}
+        style={{ position: "fixed", bottom: 20, right: 76, width: 44, height: 44, padding: 13, boxSizing: "border-box", borderRadius: "50%", background: "var(--accent)", color: "#fff", boxShadow: "0 6px 20px rgba(0,0,0,.25)", cursor: "pointer", zIndex: 1000 }}
       />
 
       {aberto && (
@@ -221,8 +221,8 @@ export default function CommandBar() {
           onClick={fechar}
           style={{ position: "fixed", inset: 0, background: "rgba(14,20,32,.45)", zIndex: 1200, display: "flex", alignItems: "flex-start", justifyContent: "center", paddingTop: "12vh" }}
         >
-          <div onClick={(e) => e.stopPropagation()} style={{ width: 560, maxWidth: "92vw", background: "#fff", borderRadius: 14, boxShadow: "0 24px 60px rgba(0,0,0,.35)", overflow: "hidden" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "14px 16px", borderBottom: "1px solid #EEF0F3" }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ width: 560, maxWidth: "92vw", background: "var(--surface)", borderRadius: 8, boxShadow: "0 24px 60px rgba(0,0,0,.35)", overflow: "hidden" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "14px 16px", borderBottom: "1px solid var(--border-soft)" }}>
               <input
                 ref={inputRef}
                 data-track="commandbar_input"
@@ -237,17 +237,17 @@ export default function CommandBar() {
                   data-track="commandbar_mic"
                   onClick={toggleVoz}
                   size={17}
-                  style={{ cursor: "pointer", color: ouvindo ? "#A33F36" : "#8A929E", flexShrink: 0 }}
+                  style={{ cursor: "pointer", color: ouvindo ? "var(--danger)" : "var(--text-4)", flexShrink: 0 }}
                 />
               )}
             </div>
 
             <div style={{ padding: 16 }}>
               {processando && (
-                <div style={{ fontSize: 12.5, color: "#8A929E" }}>Pensando…</div>
+                <div style={{ fontSize: 12.5, color: "var(--text-4)" }}>Pensando…</div>
               )}
               {!processando && !acao && !naoReconhecido && !feedback && (
-                <div style={{ fontSize: 12, color: "#98A0AC", lineHeight: 1.6 }}>
+                <div style={{ fontSize: 12, color: "var(--text-4)", lineHeight: 1.6 }}>
                   {supabaseConectado
                     ? "Assistente com IA (Claude) — entende linguagem livre, com fallback local se a chamada falhar."
                     : "Sem IA conectada — parser local por regras, só 4 formatos fixos (ver Integrações)."}{" "}
@@ -256,36 +256,36 @@ export default function CommandBar() {
               )}
 
               {feedback && (
-                <div style={{ fontSize: 13, color: "#1F6F4C", background: "#EAF6EE", borderRadius: 8, padding: "10px 12px" }}>{feedback}</div>
+                <div style={{ fontSize: 13, color: "var(--success)", background: "var(--success-soft)", borderRadius: 6, padding: "10px 12px" }}>{feedback}</div>
               )}
 
               {naoReconhecido && (
-                <div style={{ fontSize: 13, color: "#8A5A0B", background: "#FDF3E3", borderRadius: 8, padding: "10px 12px" }}>
+                <div style={{ fontSize: 13, color: "var(--warning)", background: "var(--warning-soft)", borderRadius: 6, padding: "10px 12px" }}>
                   Não reconheci esse formato. Tente algo como "protocolei o processo 87 na junta, protocolo 2026/887766".
                 </div>
               )}
 
               {acao && (
-                <div style={{ border: "1px solid #E4E7EC", borderRadius: 10, padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
+                <div style={{ border: "1px solid var(--border)", borderRadius: 6, padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
                   <div style={{ fontSize: 13.5, fontWeight: 600 }}>{acao.descricao}</div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                     {Object.entries(acao.dados)
                       .filter(([, v]) => v !== null && v !== undefined)
                       .map(([k, v]) => (
-                        <div key={k} style={{ fontSize: 12.5, color: "#4B5563", display: "flex", gap: 6 }}>
-                          <span style={{ color: "#8A929E", minWidth: 110 }}>{k}:</span>
+                        <div key={k} style={{ fontSize: 12.5, color: "var(--text-3)", display: "flex", gap: 6 }}>
+                          <span style={{ color: "var(--text-4)", minWidth: 110 }}>{k}:</span>
                           <span style={{ fontVariantNumeric: "tabular-nums" }}>{typeof v === "number" && k.toLowerCase().includes("valor") ? brl(v) : String(v)}</span>
                         </div>
                       ))}
                   </div>
                   <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
-                    <button data-track="commandbar_confirmar" onClick={confirmar} style={{ padding: "8px 14px", borderRadius: 6, background: "#0A4D9E", color: "#fff", fontSize: 12.5, cursor: "pointer" }}>
+                    <button data-track="commandbar_confirmar" onClick={confirmar} style={{ padding: "8px 14px", borderRadius: 6, background: "var(--accent)", color: "#fff", fontSize: 12.5, cursor: "pointer" }}>
                       Confirmar
                     </button>
-                    <button data-track="commandbar_editar" onClick={editarAntes} style={{ padding: "8px 14px", borderRadius: 6, border: "1px solid #DDE1E7", fontSize: 12.5, cursor: "pointer" }}>
+                    <button data-track="commandbar_editar" onClick={editarAntes} style={{ padding: "8px 14px", borderRadius: 6, border: "1px solid var(--border)", fontSize: 12.5, cursor: "pointer" }}>
                       Editar antes
                     </button>
-                    <button data-track="commandbar_cancelar" onClick={cancelar} style={{ padding: "8px 14px", borderRadius: 6, fontSize: 12.5, color: "#98A0AC", cursor: "pointer" }}>
+                    <button data-track="commandbar_cancelar" onClick={cancelar} style={{ padding: "8px 14px", borderRadius: 6, fontSize: 12.5, color: "var(--text-4)", cursor: "pointer" }}>
                       Cancelar
                     </button>
                   </div>

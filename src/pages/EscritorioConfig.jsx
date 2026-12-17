@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Page, Card, Field, inputStyle, PrimaryButton, SecondaryButton } from "../components/ui.jsx";
+import { Page, Card, Field, inputStyle, PrimaryButton, SecondaryButton, Carregando } from "../components/ui.jsx";
 import { TrackedInput, Tracked } from "../components/Tracked.jsx";
 import { useApp } from "../context/AppContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
@@ -70,7 +70,7 @@ export default function EscritorioConfig() {
   if (carregando) {
     return (
       <Page style={{ maxWidth: 640 }}>
-        <Card>Carregando…</Card>
+        <Carregando linhas={4} />
       </Page>
     );
   }
@@ -78,21 +78,21 @@ export default function EscritorioConfig() {
   return (
     <Page style={{ maxWidth: 640 }}>
       <Card style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-        <div style={{ fontSize: 13, color: "#6B7480" }}>Esses dados aparecem no PDF de toda proposta.</div>
+        <div style={{ fontSize: 13, color: "var(--text-3)" }}>Esses dados aparecem no PDF de toda proposta.</div>
 
         <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
           <div
             data-testid="logo-preview"
-            style={{ width: 96, height: 96, border: "1px dashed #CBD2DB", borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", background: "#F7F8FA", overflow: "hidden", flexShrink: 0 }}
+            style={{ width: 96, height: 96, border: "1px dashed var(--border-strong)", borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center", background: "var(--surface-2)", overflow: "hidden", flexShrink: 0 }}
           >
             {form.logoUrl ? (
               <img src={form.logoUrl} alt="Logo do escritório" style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />
             ) : (
-              <span style={{ fontSize: 11.5, color: "#98A0AC", textAlign: "center", padding: 6 }}>sem logo</span>
+              <span style={{ fontSize: 11.5, color: "var(--text-4)", textAlign: "center", padding: 6 }}>sem logo</span>
             )}
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <span style={{ fontSize: 11.5, color: "#6B7480", letterSpacing: ".03em", textTransform: "uppercase" }}>Logo</span>
+            <span style={{ fontSize: 12.5, color: "var(--text-3)" }}>Logo</span>
             <div style={{ display: "flex", gap: 8 }}>
               <SecondaryButton tag="escritorio_logo_enviar" onClick={() => arquivoRef.current?.click()}>
                 {form.logoUrl ? "Trocar logo" : "Enviar logo"}
@@ -103,7 +103,7 @@ export default function EscritorioConfig() {
                 </SecondaryButton>
               )}
             </div>
-            <span style={{ fontSize: 11.5, color: "#98A0AC" }}>PNG com fundo transparente fica melhor.</span>
+            <span style={{ fontSize: 11.5, color: "var(--text-4)" }}>PNG com fundo transparente fica melhor.</span>
             <input ref={arquivoRef} data-testid="logo-input" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" onChange={escolherLogo} style={{ display: "none" }} />
           </div>
         </div>
@@ -148,7 +148,7 @@ export default function EscritorioConfig() {
         </div>
 
         <div>
-          <span style={{ fontSize: 11.5, color: "#6B7480", letterSpacing: ".03em", textTransform: "uppercase" }}>Cor da proposta</span>
+          <span style={{ fontSize: 12.5, color: "var(--text-3)" }}>Cor da proposta</span>
           <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
             {CORES.map((c) => (
               <Tracked
@@ -160,17 +160,17 @@ export default function EscritorioConfig() {
                 style={{
                   width: 30,
                   height: 30,
-                  borderRadius: 7,
+                  borderRadius: 6,
                   background: c,
                   cursor: "pointer",
-                  border: form.corPrimaria === c ? "2px solid #14181F" : "2px solid transparent",
+                  border: form.corPrimaria === c ? "2px solid var(--text)" : "2px solid transparent",
                 }}
               />
             ))}
           </div>
         </div>
 
-        {erro && <div style={{ fontSize: 12.5, color: "#A33F36", background: "#FBEDEC", borderRadius: 8, padding: "8px 10px" }}>{erro}</div>}
+        {erro && <div style={{ fontSize: 12.5, color: "var(--danger)", background: "var(--danger-soft)", borderRadius: 6, padding: "8px 10px" }}>{erro}</div>}
 
         <PrimaryButton tag="escritorio_salvar" onClick={salvando ? undefined : salvar} style={{ alignSelf: "flex-start" }}>
           {salvando ? "Salvando…" : "Salvar"}

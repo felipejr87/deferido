@@ -48,7 +48,7 @@ export default function Juridico() {
   if (selecionado) {
     return (
       <Page style={{ maxWidth: 760, display: "flex", flexDirection: "column", gap: 16 }}>
-        <Tracked as="div" tag="juridico_voltar" onClick={() => setSelecionado(null)} style={{ fontSize: 12.5, color: "#0A4D9E", cursor: "pointer" }}>
+        <Tracked as="div" tag="juridico_voltar" onClick={() => setSelecionado(null)} style={{ fontSize: 12.5, color: "var(--accent)", cursor: "pointer" }}>
           ← Voltar aos modelos
         </Tracked>
 
@@ -78,7 +78,7 @@ export default function Juridico() {
             <SectionTitle action={<SecondaryButton tag="juridico_baixar" onClick={baixarPdf}>Baixar PDF</SecondaryButton>}>
               Pré-visualização
             </SectionTitle>
-            <pre style={{ whiteSpace: "pre-wrap", fontFamily: "inherit", fontSize: 13, lineHeight: 1.6, background: "#F7F8FA", borderRadius: 8, padding: 16 }}>
+            <pre style={{ whiteSpace: "pre-wrap", fontFamily: "inherit", fontSize: 13, lineHeight: 1.6, background: "var(--surface-2)", borderRadius: 6, padding: 16 }}>
               {gerado}
             </pre>
           </Card>
@@ -89,7 +89,7 @@ export default function Juridico() {
 
   return (
     <Page>
-      <div style={{ fontSize: 12.5, color: "#8A929E", marginBottom: 16 }}>
+      <div style={{ fontSize: 12.5, color: "var(--text-4)", marginBottom: 16 }}>
         Biblioteca de modelos com campos preenchíveis. Escolha um modelo, preencha os dados do cliente e gere o
         documento — pronto para baixar como PDF.
       </div>
@@ -102,11 +102,11 @@ export default function Juridico() {
             data={{ modelo_id: m.id }}
             className="ol-catalogo-card"
             onClick={() => abrirModelo(m)}
-            style={{ border: "1px solid #E4E7EC", borderRadius: 8, padding: "14px 15px", cursor: "pointer", display: "flex", flexDirection: "column", gap: 6, background: "#fff" }}
+            style={{ border: "1px solid var(--border)", borderRadius: 6, padding: "14px 15px", cursor: "pointer", display: "flex", flexDirection: "column", gap: 6, background: "var(--surface)" }}
           >
-            <span style={{ fontSize: 10.5, letterSpacing: ".05em", textTransform: "uppercase", color: "#6B7480" }}>{CATEGORIA_LABEL[m.categoria]}</span>
+            <span style={{ fontSize: 12, color: "var(--text-3)" }}>{CATEGORIA_LABEL[m.categoria]}</span>
             <span style={{ fontSize: 14, fontWeight: 500 }}>{m.nome}</span>
-            <span style={{ fontSize: 11.5, color: "#8A929E" }}>{m.variaveis.length} campos preenchíveis</span>
+            <span style={{ fontSize: 11.5, color: "var(--text-4)" }}>{m.variaveis.length} campos preenchíveis</span>
           </Tracked>
         ))}
       </div>
