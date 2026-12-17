@@ -345,7 +345,7 @@ export function ProcessoTela({ numero, proc, setProc, erro }) {
           {[...proc.eventos].reverse().map((ev) => (
             <div key={ev.id} style={{ display: "flex", gap: 11, paddingBottom: 16 }}>
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, flex: "0 0 9px" }}>
-                <div style={{ width: 9, height: 9, borderRadius: "50%", background: ev.visivelCliente ? "var(--accent)" : "#C5CBD3", marginTop: 5 }} />
+                <div style={{ width: 9, height: 9, borderRadius: "50%", background: ev.visivelCliente ? "var(--accent)" : "var(--border-strong)", marginTop: 5 }} />
                 <div style={{ flex: 1, width: 1, background: "var(--border)" }} />
               </div>
               <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3 }}>
@@ -439,7 +439,7 @@ function Caixa({ ok, destaque, tag, onClick }) {
         flex: "0 0 20px",
         borderRadius: 5,
         border: `1px solid ${ok ? VERDE : destaque || "var(--border)"}`,
-        background: ok ? VERDE : "#FFFFFF",
+        background: ok ? VERDE : "var(--surface)",
         color: "#fff",
         display: "flex",
         alignItems: "center",
@@ -477,7 +477,7 @@ function Botao({ children, onClick, tag, primario, cor }) {
         fontSize: 12.5,
         fontWeight: 500,
         cursor: "pointer",
-        background: primario ? cor : "#fff",
+        background: primario ? cor : "var(--surface)",
         color: primario ? "#fff" : "var(--text)",
         border: primario ? "none" : "1px solid var(--border)",
         whiteSpace: "nowrap",

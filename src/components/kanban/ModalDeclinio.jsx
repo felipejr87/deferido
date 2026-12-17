@@ -33,7 +33,7 @@ export default function ModalDeclinio({ lead, onCancelar, onConfirmar }) {
                 padding: "12px 13px",
                 borderRadius: 6,
                 border: `1px solid ${motivo === m ? "var(--accent)" : "var(--border)"}`,
-                background: motivo === m ? "var(--accent-soft)" : "#fff",
+                background: motivo === m ? "var(--accent-soft)" : "var(--surface)",
                 fontSize: 13.5,
                 fontWeight: 600,
                 cursor: "pointer",

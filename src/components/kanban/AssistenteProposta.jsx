@@ -99,7 +99,7 @@ export default function AssistenteProposta({ lead, onFechar, onConcluido }) {
                     border: "none",
                   }}
                 >
-                  <span style={{ width: 18, height: 18, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 600, background: estado === "atual" ? "var(--accent)" : estado === "feito" ? "var(--accent)" : "#DDDDDD", color: estado === "futuro" ? "var(--text-4)" : "#fff" }}>{n}</span>
+                  <span style={{ width: 18, height: 18, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 600, background: estado === "atual" ? "var(--accent)" : estado === "feito" ? "var(--accent)" : "var(--surface-3)", color: estado === "futuro" ? "var(--text-4)" : "#fff" }}>{n}</span>
                   {nome}
                 </span>
               );
@@ -120,7 +120,7 @@ export default function AssistenteProposta({ lead, onFechar, onConcluido }) {
                     setModelo(m.chave);
                     setCobranca(m.cobranca);
                   }}
-                  style={{ padding: 14, borderRadius: 6, border: `1px solid ${modelo === m.chave ? "var(--accent)" : "var(--border)"}`, background: modelo === m.chave ? "var(--accent-soft)" : "#fff", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}
+                  style={{ padding: 14, borderRadius: 6, border: `1px solid ${modelo === m.chave ? "var(--accent)" : "var(--border)"}`, background: modelo === m.chave ? "var(--accent-soft)" : "var(--surface)", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}
                 >
                   <div>
                     <div style={{ fontSize: 14, fontWeight: 600 }}>{m.nome}</div>
@@ -156,7 +156,7 @@ export default function AssistenteProposta({ lead, onFechar, onConcluido }) {
                   tag="kanban_wizard_servico"
                   data={{ servico_id: s.id }}
                   onClick={() => escolherServico(s)}
-                  style={{ padding: "12px 14px", borderRadius: 6, border: `1px solid ${servico?.id === s.id ? "var(--accent)" : "var(--border)"}`, background: servico?.id === s.id ? "var(--accent-soft)" : "#fff", cursor: "pointer", display: "flex", justifyContent: "space-between" }}
+                  style={{ padding: "12px 14px", borderRadius: 6, border: `1px solid ${servico?.id === s.id ? "var(--accent)" : "var(--border)"}`, background: servico?.id === s.id ? "var(--accent-soft)" : "var(--surface)", cursor: "pointer", display: "flex", justifyContent: "space-between" }}
                 >
                   <span style={{ fontSize: 13.5, fontWeight: 600 }}>{s.nome}</span>
                   <span style={{ fontSize: 13.5, fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{brl(s.valor)}{s.cobranca === "recorrente" ? "/mês" : ""}</span>
@@ -172,7 +172,7 @@ export default function AssistenteProposta({ lead, onFechar, onConcluido }) {
                 <span style={{ fontSize: 12, fontWeight: 600, color: "var(--text-3)" }}>Validade</span>
                 <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
                   {[5, 7, 15].map((d) => (
-                    <Tracked key={d} as="div" tag="kanban_wizard_validade" data={{ dias: d }} onClick={() => setValidadeDias(d)} style={{ padding: "9px 14px", borderRadius: 6, border: `1px solid ${validadeDias === d ? "var(--accent)" : "var(--border)"}`, background: validadeDias === d ? "var(--accent-soft)" : "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+                    <Tracked key={d} as="div" tag="kanban_wizard_validade" data={{ dias: d }} onClick={() => setValidadeDias(d)} style={{ padding: "9px 14px", borderRadius: 6, border: `1px solid ${validadeDias === d ? "var(--accent)" : "var(--border)"}`, background: validadeDias === d ? "var(--accent-soft)" : "var(--surface)", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
                       {d} dias
                     </Tracked>
                   ))}
@@ -182,7 +182,7 @@ export default function AssistenteProposta({ lead, onFechar, onConcluido }) {
                 <span style={{ fontSize: 12, fontWeight: 600, color: "var(--text-3)" }}>Cobrança</span>
                 <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
                   {[{ v: "mensal", l: "Mensal" }, { v: "pontual", l: "Pontual" }].map((o) => (
-                    <Tracked key={o.v} as="div" tag="kanban_wizard_cobranca" data={{ cobranca: o.v }} onClick={() => setCobranca(o.v)} style={{ padding: "9px 14px", borderRadius: 6, border: `1px solid ${cobranca === o.v ? "var(--accent)" : "var(--border)"}`, background: cobranca === o.v ? "var(--accent-soft)" : "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+                    <Tracked key={o.v} as="div" tag="kanban_wizard_cobranca" data={{ cobranca: o.v }} onClick={() => setCobranca(o.v)} style={{ padding: "9px 14px", borderRadius: 6, border: `1px solid ${cobranca === o.v ? "var(--accent)" : "var(--border)"}`, background: cobranca === o.v ? "var(--accent-soft)" : "var(--surface)", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
                       {o.l}
                     </Tracked>
                   ))}

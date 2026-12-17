@@ -181,7 +181,7 @@ export default function KanbanBoard() {
           as="div"
           tag="kanban_filtro_perdidos"
           onClick={() => setVerPerdidos((v) => !v)}
-          style={{ padding: "9px 14px", borderRadius: 8, border: "1px solid var(--border)", fontSize: 13, fontWeight: 600, cursor: "pointer", background: verPerdidos ? "var(--accent)" : "#fff", color: verPerdidos ? "#fff" : "var(--text)" }}
+          style={{ padding: "9px 14px", borderRadius: 8, border: "1px solid var(--border)", fontSize: 13, fontWeight: 600, cursor: "pointer", background: verPerdidos ? "var(--accent)" : "var(--surface)", color: verPerdidos ? "#fff" : "var(--text)" }}
         >
           Perdidos {perdidos.length}
         </Tracked>
@@ -217,7 +217,7 @@ export default function KanbanBoard() {
                   }}
                   onDragLeave={() => setColunaSobre((c) => (c === coluna ? null : c))}
                   onDrop={(e) => onDrop(e, coluna)}
-                  style={{ width: 286, flex: "0 0 286px", padding: 10, borderRadius: 8, display: "flex", flexDirection: "column", gap: 10, background: colunaSobre === coluna ? "#fff" : "transparent", border: `1.5px dashed ${colunaSobre === coluna ? "var(--accent)" : "transparent"}` }}
+                  style={{ width: 286, flex: "0 0 286px", padding: 10, borderRadius: 8, display: "flex", flexDirection: "column", gap: 10, background: colunaSobre === coluna ? "var(--surface)" : "transparent", border: `1.5px dashed ${colunaSobre === coluna ? "var(--accent)" : "transparent"}` }}
                 >
                   <div>
                     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
@@ -314,7 +314,7 @@ function QuadroMobile({ porColuna, abaMobile, setAbaMobile, somaColuna, onAbrir,
             tag="kanban_aba_mobile"
             data={{ coluna: c }}
             onClick={() => setAbaMobile(c)}
-            style={{ flexShrink: 0, padding: "7px 13px", borderRadius: 8, fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap", cursor: "pointer", background: abaMobile === c ? "var(--accent)" : "#fff", color: abaMobile === c ? "#fff" : "var(--text)", border: abaMobile === c ? "none" : "1px solid var(--border)" }}
+            style={{ flexShrink: 0, padding: "7px 13px", borderRadius: 8, fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap", cursor: "pointer", background: abaMobile === c ? "var(--accent)" : "var(--surface)", color: abaMobile === c ? "#fff" : "var(--text)", border: abaMobile === c ? "none" : "1px solid var(--border)" }}
           >
             {NOMES_COLUNA[c]} · {porColuna[c].length}
           </Tracked>
@@ -345,7 +345,7 @@ function QuadroVazio({ onCriar, novoAberto, onFechar, onCriado }) {
       <div style={{ maxWidth: 520, textAlign: "center" }}>
         <div style={{ width: 44, height: 44, borderRadius: 6, background: "var(--accent)", color: "#fff", fontSize: 22, fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px" }}>＋</div>
         <div style={{ fontSize: 30, fontWeight: 600, letterSpacing: "-.03em" }}>Seu funil comercial começa com um lead.</div>
-        <div style={{ fontSize: 15, fontWeight: 500, color: "#5C5C5C", marginTop: 10 }}>Cadastre o primeiro lead e comece a mover pelo quadro.</div>
+        <div style={{ fontSize: 15, fontWeight: 500, color: "var(--text-3)", marginTop: 10 }}>Cadastre o primeiro lead e comece a mover pelo quadro.</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 24, textAlign: "left" }}>
           {passos.map((p, i) => (
             <div key={p} style={{ display: "flex", alignItems: "center", gap: 12, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 6, padding: "12px 14px" }}>

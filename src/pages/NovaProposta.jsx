@@ -449,7 +449,7 @@ export default function NovaProposta() {
         </div>
 
         {mostrarMargem && (
-          <div style={{ background: "var(--surface-2)", border: "1px solid #E9ECF0", borderRadius: 6, padding: "12px 13px", display: "flex", flexDirection: "column", gap: 6 }}>
+          <div style={{ background: "var(--surface-2)", border: "1px solid var(--border-soft)", borderRadius: 6, padding: "12px 13px", display: "flex", flexDirection: "column", gap: 6 }}>
             <div style={{ fontSize: 12, color: "var(--text-4)" }}>Margem estimada</div>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
               <span style={{ fontSize: 12.5, color: "var(--text-3)" }}>Custos de terceiros</span>

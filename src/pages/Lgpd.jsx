@@ -77,7 +77,7 @@ export default function Lgpd() {
         {anonimizado ? (
           <div style={{ fontSize: 12.5, color: "var(--success)", fontWeight: 500 }}>✓ Dados de "{clienteAlvo}" anonimizados.</div>
         ) : (
-          <SecondaryButton tag="lgpd_anonimizar" onClick={anonimizar} style={{ borderColor: "#E3B0AB", color: "var(--danger)" }}>
+          <SecondaryButton tag="lgpd_anonimizar" onClick={anonimizar} style={{ borderColor: "var(--danger-border)", color: "var(--danger)" }}>
             Anonimizar dados de "{clienteAlvo}"
           </SecondaryButton>
         )}

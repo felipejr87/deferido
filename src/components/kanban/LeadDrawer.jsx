@@ -131,7 +131,7 @@ export default function LeadDrawer({ lead, onFechar, onAcao, onDeclinar }) {
             <TituloSecao>Observações</TituloSecao>
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 10 }}>
               {timeline?.filter((e) => e.tipo === "observacao").map((ev) => (
-                <div key={ev.id} style={{ background: "#F7F7F7", borderRadius: 6, padding: "10px 12px" }}>
+                <div key={ev.id} style={{ background: "var(--surface-2)", borderRadius: 6, padding: "10px 12px" }}>
                   <div style={{ fontSize: 13, fontWeight: 500 }}>{ev.descricao}</div>
                   <div style={{ fontSize: 11.5, fontWeight: 600, color: "var(--text-4)", marginTop: 4 }}>
                     {ev.autor || "—"} · {new Date(ev.criadoEm).toLocaleDateString("pt-BR")}

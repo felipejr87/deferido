@@ -67,7 +67,7 @@ export function ToastProvider({ children }) {
           <div
             key={t.id}
             style={{
-              background: "var(--text)",
+              background: "var(--inverso)",
               color: "#fff",
               padding: "12px 16px",
               borderRadius: 6,

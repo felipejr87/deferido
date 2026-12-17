@@ -13,7 +13,7 @@ export function Page({ children, style }) {
 
 export function Card({ children, style }) {
   return (
-    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", padding: 20, ...style }}>
+    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", padding: 20, boxShadow: "var(--shadow-card)", ...style }}>
       {children}
     </div>
   );
@@ -178,9 +178,9 @@ export function Row({ cols, onClick, children, style }) {
         display: "grid",
         gridTemplateColumns: cols,
         gap: 12,
-        padding: "11px 16px",
+        padding: "var(--row-py) 16px",
         borderBottom: "1px solid var(--border-soft)",
-        fontSize: 13.5,
+        fontSize: "var(--cell-fs)",
         alignItems: "center",
         cursor: onClick ? "pointer" : "default",
         ...style,
@@ -339,9 +339,9 @@ export function Erro({ titulo, motivo, acoes = [] }) {
 // ── Skeleton em vez de tela em branco (Parte 0.9) ──
 export function Carregando({ linhas = 3 }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 10 }} aria-busy="true" aria-label="Carregando">
       {Array.from({ length: linhas }, (_, i) => (
-        <div key={i} style={{ height: 44, background: "var(--surface-3)", borderRadius: "var(--radius)", animation: "ol-pulso 1.4s ease-in-out infinite", animationDelay: `${i * 0.1}s` }} />
+        <div key={i} className="ol-esqueleto" style={{ height: 44, borderRadius: "var(--radius)", animationDelay: `${i * 0.1}s` }} />
       ))}
     </div>
   );
@@ -352,7 +352,7 @@ const CORES_STATUS = {
   neutro: { bg: "var(--surface-3)", fg: "var(--text-2)", dot: "var(--text-4)" },
   info: { bg: "var(--accent-soft)", fg: "var(--accent)", dot: "var(--accent)" },
   sucesso: { bg: "var(--success-soft)", fg: "var(--success)", dot: "var(--success)" },
-  atencao: { bg: "var(--warning-soft)", fg: "var(--warning)", dot: "#c58a1a" },
+  atencao: { bg: "var(--warning-soft)", fg: "var(--warning)", dot: "var(--warning-dot)" },
   erro: { bg: "var(--danger-soft)", fg: "var(--danger)", dot: "var(--danger)" },
 };
 
@@ -431,5 +431,35 @@ export function Spinner({ size = 16 }) {
         animation: "ol-spin 0.7s linear infinite",
       }}
     />
+  );
+}
+
+// ── v2: peças novas do sistema visual ──
+
+// Tecla de atalho, como "Ctrl K".
+export function Kbd({ children }) {
+  return <span className="ol-kbd">{children}</span>;
+}
+
+// Cartão de sugestão. É o lugar fixo onde o sistema diz "por onde começar"
+// hoje com regras simples e, quando houver IA, com as sugestões dela.
+// `origem` diz de onde veio a sugestão, para a pessoa saber o quanto confiar.
+export function Insight({ titulo, children, acoes, origem, Icone }) {
+  return (
+    <div className="ol-insight" style={{ borderRadius: "var(--radius-lg)", padding: "16px 18px", display: "flex", gap: 14, alignItems: "flex-start" }}>
+      {Icone && (
+        <div style={{ width: 32, height: 32, flex: "0 0 32px", borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", background: "var(--accent-soft)", color: "var(--accent)", border: "1px solid var(--accent-border)" }}>
+          <Icone size={16} />
+        </div>
+      )}
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--text)" }}>{titulo}</div>
+          {origem && <span style={{ fontSize: 11.5, color: "var(--text-4)" }}>{origem}</span>}
+        </div>
+        <div style={{ fontSize: 13.5, color: "var(--text-2)", marginTop: 4, lineHeight: 1.55 }}>{children}</div>
+        {acoes && <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>{acoes}</div>}
+      </div>
+    </div>
   );
 }

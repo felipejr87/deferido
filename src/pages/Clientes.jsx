@@ -119,7 +119,7 @@ function TabButton({ active, onClick, children }) {
         padding: "7px 14px",
         borderRadius: 6,
         border: "none",
-        background: active ? "#fff" : "transparent",
+        background: active ? "var(--surface)" : "transparent",
         color: active ? "var(--text)" : "var(--text-3)",
         fontWeight: active ? 600 : 400,
         fontSize: 12.5,

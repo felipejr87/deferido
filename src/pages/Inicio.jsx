@@ -4,9 +4,9 @@ import { supabase, supabaseConectado } from "../lib/supabaseClient.js";
 import { ESCRITORIO_ID } from "../config/escritorio.js";
 import { useApp } from "../context/AppContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
-import { Page, Card, EstadoVazio, SecondaryButton, Carregando, Erro, Explicacao } from "../components/ui.jsx";
+import { Page, Card, EstadoVazio, SecondaryButton, PrimaryButton, Carregando, Erro, Explicacao, Insight } from "../components/ui.jsx";
 import { Tracked } from "../components/Tracked.jsx";
-import { CheckCircle2, Circle, ChevronRight } from "lucide-react";
+import { CheckCircle2, Circle, ChevronRight, Target } from "lucide-react";
 import { track } from "../lib/analytics.js";
 import { traduzirErro } from "../lib/erros.js";
 import { buscarClientesReais, buscarPropostasReais } from "../lib/data.js";
@@ -33,7 +33,7 @@ const CORES = {
 
 const TONS = {
   erro: { bg: "var(--danger-soft)", fg: "var(--danger)", dot: "var(--danger)" },
-  atencao: { bg: "var(--warning-soft)", fg: "var(--warning)", dot: "#c58a1a" },
+  atencao: { bg: "var(--warning-soft)", fg: "var(--warning)", dot: "var(--warning-dot)" },
   neutro: { bg: "var(--surface-3)", fg: "var(--text-2)", dot: "var(--text-4)" },
 };
 
@@ -47,20 +47,22 @@ const INDICADORES = [
 
 function FaixaIndicadores({ fila }) {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", overflow: "hidden" }}>
-      {INDICADORES.map((ind, i) => {
+    <div className="ol-kpis">
+    <div className="ol-kpis-grade" style={{ gap: 1, background: "var(--border-soft)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", overflow: "hidden", boxShadow: "var(--shadow-card)" }}>
+      {INDICADORES.map((ind) => {
         const total = fila.filter((f) => ind.tipos.includes(f.tipo)).length;
         const tom = TONS[ind.tom];
         return (
-          <div key={ind.chave} style={{ padding: "14px 18px", borderLeft: i ? "1px solid var(--border-soft)" : "none", display: "flex", flexDirection: "column", gap: 4 }}>
+          <div key={ind.chave} className="ol-kpi" style={{ padding: "14px 18px", background: "var(--surface)", display: "flex", flexDirection: "column", gap: 4 }}>
             <div style={{ fontSize: 12.5, color: "var(--text-3)", display: "flex", alignItems: "center", gap: 6 }}>
               <span style={{ width: 6, height: 6, borderRadius: "50%", background: total ? tom.dot : "var(--border-strong)" }} />
               {ind.rotulo}
             </div>
-            <div style={{ fontSize: 24, fontWeight: 600, letterSpacing: "-.02em", color: total ? "var(--text)" : "var(--text-4)" }}>{total}</div>
+            <div style={{ fontSize: 26, fontWeight: 600, letterSpacing: "-.02em", color: total ? "var(--text)" : "var(--text-4)" }}>{total}</div>
           </div>
         );
       })}
+    </div>
     </div>
   );
 }
@@ -221,6 +223,29 @@ export default function Inicio() {
 
       {!erro && !semConexao && fila !== null && <FaixaIndicadores fila={fila} />}
 
+      {!erro && !semConexao && fila !== null && fila.length > 0 && (
+        <Insight
+          Icone={Target}
+          titulo="Por onde começar"
+          origem="pela ordem de urgência da fila"
+          acoes={
+            <PrimaryButton
+              tag="inicio_comecar_por"
+              onClick={() => {
+                track("fila_item_clicar", { tipo: fila[0].tipo, origem: "por_onde_comecar" });
+                navigate(fila[0].acao_rota);
+              }}
+            >
+              {fila[0].acao_rotulo}
+            </PrimaryButton>
+          }
+        >
+          <strong style={{ fontWeight: 600, color: "var(--text)" }}>{fila[0].titulo}</strong>
+          {fila[0].subtitulo ? `, ${fila[0].subtitulo}.` : "."}
+          {fila.length > 1 ? ` Depois disso, ${fila.length - 1 === 1 ? "resta mais 1 item" : `restam mais ${fila.length - 1} itens`} na fila.` : " É o único item na fila."}
+        </Insight>
+      )}
+
       <GuiaPrimeiroAcesso />
 
       {erro && (
@@ -258,7 +283,7 @@ export default function Inicio() {
       )}
 
       {!erro && !semConexao && fila !== null && fila.length > 0 && (
-        <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", overflow: "hidden" }}>
+        <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", overflow: "hidden", boxShadow: "var(--shadow-card)" }}>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", padding: "12px 16px", borderBottom: "1px solid var(--border)" }}>
             <div style={{ fontSize: 14, fontWeight: 600 }}>Fila de trabalho</div>
             <div style={{ fontSize: 12.5, color: "var(--text-3)" }}>Ordenada por urgência</div>
@@ -272,7 +297,7 @@ export default function Inicio() {
             const meta = CORES[item.tipo] || CORES.lead_frio;
             const tom = TONS[meta.cor];
             return (
-              <div key={i} className="ol-row" style={{ display: "grid", gridTemplateColumns: "150px 1fr auto", gap: 16, alignItems: "center", padding: "11px 16px", borderBottom: i < fila.length - 1 ? "1px solid var(--border-soft)" : "none" }}>
+              <div key={i} className="ol-row" style={{ display: "grid", gridTemplateColumns: "150px 1fr auto", gap: 16, alignItems: "center", padding: "var(--row-py) 16px", borderBottom: i < fila.length - 1 ? "1px solid var(--border-soft)" : "none" }}>
                 <div>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "2px 8px", borderRadius: "var(--radius-sm)", fontSize: 12, fontWeight: 500, lineHeight: "18px", background: tom.bg, color: tom.fg, whiteSpace: "nowrap" }}>
                     <span style={{ width: 6, height: 6, borderRadius: "50%", background: tom.dot }} />

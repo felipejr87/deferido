@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Page, Card, EstadoVazio, Explicacao, StatusBadge, Badge } from "../components/ui.jsx";
+import { Page, Card, EstadoVazio, Explicacao, StatusBadge, Badge, Carregando } from "../components/ui.jsx";
 import { buscarCobrancasReais } from "../lib/data.js";
 import { brl } from "../data/mock.js";
 import { emQuantoTempo } from "../lib/vocabulario.js";
@@ -35,7 +35,7 @@ export default function Financeiro() {
         </div>
       )}
 
-      {cobrancas === null && <Card style={{ color: "var(--text-4)", fontSize: 13 }}>Carregando…</Card>}
+      {cobrancas === null && <Carregando linhas={4} />}
 
       {cobrancas !== null && cobrancas.length === 0 && (
         <Card>

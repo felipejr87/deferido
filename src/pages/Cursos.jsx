@@ -64,7 +64,7 @@ export default function Cursos() {
                       flex: "0 0 20px",
                       borderRadius: 5,
                       border: `1px solid ${ok ? "var(--success)" : "var(--border)"}`,
-                      background: ok ? "var(--success)" : "#fff",
+                      background: ok ? "var(--success)" : "var(--surface)",
                       color: "#fff",
                       display: "flex",
                       alignItems: "center",

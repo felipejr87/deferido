@@ -27,7 +27,7 @@ export default function KanbanCard({ lead, arrastando, onAbrir, onAcao, onDeclin
       onClick={() => onAbrir(lead)}
       style={{
         background: "var(--surface)",
-        border: `1px solid ${vencida ? "#F2C3BE" : "var(--border)"}`,
+        border: `1px solid ${vencida ? "var(--danger-border)" : "var(--border)"}`,
         borderRadius: 6,
         padding: 12,
         display: "flex",
@@ -111,7 +111,7 @@ export default function KanbanCard({ lead, arrastando, onAbrir, onAcao, onDeclin
         <div style={{ padding: "6px 9px", borderRadius: 6, fontSize: 11.5, fontWeight: 600, background: selo.bg, color: selo.fg }}>{selo.texto}</div>
       )}
       {lead.coluna === "contrato_assinado" && (
-        <div style={{ padding: "6px 9px", borderRadius: 6, fontSize: 11.5, fontWeight: 600, background: "#E8F6ED", color: "var(--success)" }}>Enviado para operação</div>
+        <div style={{ padding: "6px 9px", borderRadius: 6, fontSize: 11.5, fontWeight: 600, background: "var(--success-soft)", color: "var(--success)" }}>Enviado para operação</div>
       )}
 
       {lead.coluna === "negociacao" && <ChecklistNegociacao lead={lead} />}

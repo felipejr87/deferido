@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Page, Card, Field, inputStyle, PrimaryButton, SecondaryButton } from "../components/ui.jsx";
+import { Page, Card, Field, inputStyle, PrimaryButton, SecondaryButton, Carregando } from "../components/ui.jsx";
 import { TrackedInput, Tracked } from "../components/Tracked.jsx";
 import { useApp } from "../context/AppContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
@@ -70,7 +70,7 @@ export default function EscritorioConfig() {
   if (carregando) {
     return (
       <Page style={{ maxWidth: 640 }}>
-        <Card>Carregando…</Card>
+        <Carregando linhas={4} />
       </Page>
     );
   }
@@ -83,7 +83,7 @@ export default function EscritorioConfig() {
         <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
           <div
             data-testid="logo-preview"
-            style={{ width: 96, height: 96, border: "1px dashed #CBD2DB", borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center", background: "var(--surface-2)", overflow: "hidden", flexShrink: 0 }}
+            style={{ width: 96, height: 96, border: "1px dashed var(--border-strong)", borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center", background: "var(--surface-2)", overflow: "hidden", flexShrink: 0 }}
           >
             {form.logoUrl ? (
               <img src={form.logoUrl} alt="Logo do escritório" style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />

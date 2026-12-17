@@ -276,7 +276,7 @@ export function CartaoTour({ passo, indice, total, onProximo, onVoltar, onPular,
         <div id="ol-tour-titulo" style={{ fontSize: primeiro || passo.final ? 18 : 15.5, fontWeight: 600, letterSpacing: "-.01em", color: "var(--text)" }}>
           {passo.titulo}
         </div>
-        <div id="ol-tour-texto" style={{ fontSize: 13.5, lineHeight: 1.55, color: "#4A5260" }}>
+        <div id="ol-tour-texto" style={{ fontSize: 13.5, lineHeight: 1.55, color: "var(--text-2)" }}>
           {passo.texto}
         </div>
 

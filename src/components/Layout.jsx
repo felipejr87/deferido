@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Outlet, useNavigate, useLocation, useParams } from "react-router-dom";
-import { LayoutDashboard, FileText, FolderOpen, Users, Wallet, Settings, CircleHelp, LogOut, Plus } from "lucide-react";
+import { LayoutDashboard, FileText, FolderOpen, Users, Wallet, Settings, CircleHelp, LogOut, Plus, Sun, Moon, Monitor, Rows3, Rows4 } from "lucide-react";
 import { useApp } from "../context/AppContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useIsMobile } from "../hooks/useIsMobile.js";
@@ -43,6 +43,52 @@ function useMenuPrincipal() {
   ];
 }
 
+// Aparência escolhida por quem usa: tema (claro, escuro ou do sistema) e
+// densidade das tabelas. Fica só neste navegador e vale só dentro do
+// sistema; login, proposta pública e portal do cliente ficam sempre claros.
+const TEMAS = [
+  { v: "claro", rotulo: "Tema claro", Icone: Sun },
+  { v: "escuro", rotulo: "Tema escuro", Icone: Moon },
+  { v: "sistema", rotulo: "Tema do sistema", Icone: Monitor },
+];
+
+function lerPreferencia(chave, padrao) {
+  try {
+    return localStorage.getItem(chave) || padrao;
+  } catch {
+    return padrao;
+  }
+}
+
+function usePreferenciasVisuais() {
+  const [tema, setTema] = useState(() => lerPreferencia("deferido.tema", "claro"));
+  const [densidade, setDensidade] = useState(() => lerPreferencia("deferido.densidade", "confortavel"));
+
+  useLayoutEffect(() => {
+    const raiz = document.documentElement;
+    raiz.dataset.tema = tema;
+    raiz.dataset.densidade = densidade;
+    try {
+      localStorage.setItem("deferido.tema", tema);
+      localStorage.setItem("deferido.densidade", densidade);
+    } catch {
+      /* navegador sem armazenamento: vale só nesta visita */
+    }
+  }, [tema, densidade]);
+
+  useLayoutEffect(
+    () => () => {
+      delete document.documentElement.dataset.tema;
+      delete document.documentElement.dataset.densidade;
+    },
+    [],
+  );
+
+  const proximoTema = () => setTema((t) => TEMAS[(TEMAS.findIndex((x) => x.v === t) + 1) % TEMAS.length].v);
+  const alternarDensidade = () => setDensidade((d) => (d === "compacta" ? "confortavel" : "compacta"));
+  return { tema, densidade, proximoTema, alternarDensidade };
+}
+
 // O tour guiado precisa ficar em volta do layout inteiro: ele destaca itens
 // do menu e o botão "?" do topo abre ele de novo.
 export default function Layout() {
@@ -58,6 +104,8 @@ function LayoutConteudo() {
   const { iniciarTour } = useTour();
   const navigate = useNavigate();
   const location = useLocation();
+  const aparencia = usePreferenciasVisuais();
+  const temaAtual = TEMAS.find((t) => t.v === aparencia.tema) || TEMAS[0];
   const params = useParams();
   const { session, logout } = useAuth();
   const isMobile = useIsMobile();
@@ -136,6 +184,36 @@ function LayoutConteudo() {
           </div>
 
           <div style={{ marginTop: "auto", padding: "10px 10px 12px 10px", borderTop: "1px solid var(--border-soft)" }}>
+            <div style={{ display: "flex", gap: 4, padding: "0 4px 8px 4px" }}>
+              <Tracked
+                as="button"
+                type="button"
+                tag="aparencia_tema"
+                data={{ de: aparencia.tema }}
+                className="ol-ajuda"
+                onClick={aparencia.proximoTema}
+                title={`${temaAtual.rotulo}. Clique para trocar.`}
+                aria-label={`${temaAtual.rotulo}. Clique para trocar.`}
+                style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, height: 30, borderRadius: "var(--radius)", border: "1px solid var(--border-soft)", color: "var(--text-3)", fontSize: 12 }}
+              >
+                <temaAtual.Icone size={14} />
+                {temaAtual.v === "claro" ? "Claro" : temaAtual.v === "escuro" ? "Escuro" : "Sistema"}
+              </Tracked>
+              <Tracked
+                as="button"
+                type="button"
+                tag="aparencia_densidade"
+                data={{ de: aparencia.densidade }}
+                className="ol-ajuda"
+                onClick={aparencia.alternarDensidade}
+                title={aparencia.densidade === "compacta" ? "Tabelas compactas. Clique para espaçar." : "Tabelas confortáveis. Clique para compactar."}
+                aria-label="Trocar a densidade das tabelas"
+                style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, height: 30, borderRadius: "var(--radius)", border: "1px solid var(--border-soft)", color: "var(--text-3)", fontSize: 12 }}
+              >
+                {aparencia.densidade === "compacta" ? <Rows4 size={14} /> : <Rows3 size={14} />}
+                {aparencia.densidade === "compacta" ? "Compacta" : "Confortável"}
+              </Tracked>
+            </div>
             {itemNav({ key: "config", label: "Configurações", path: "/config", Icone: Settings }, location.pathname.startsWith("/config"), "nav_config", { "data-tour": "nav-config" })}
             {session && (
               <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 10px 0 10px", marginTop: 8, borderTop: "1px solid var(--border-soft)" }}>
@@ -156,91 +234,92 @@ function LayoutConteudo() {
       )}
 
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: isMobile ? 10 : 16,
-            flexWrap: isMobile ? "wrap" : "nowrap",
-            padding: isMobile ? "10px 14px" : "0 32px",
-            minHeight: 60,
-            background: "var(--surface)",
-            borderBottom: "1px solid var(--border)",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-            {isMobile && <Marca tamanho={26} />}
-            <div style={{ display: "flex", flexDirection: "column", gap: 1, minWidth: 0 }}>
-              {meta.crumb && <div style={{ fontSize: 12, color: "var(--text-4)" }}>{meta.crumb}</div>}
-              <h1 style={{ margin: 0, fontSize: isMobile ? 15 : 17, fontWeight: 600, color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                {meta.titulo}
-              </h1>
+        <div style={{ flex: 1, minWidth: 0, overflow: "auto", paddingBottom: isMobile ? 62 : 0 }}>
+          <div
+            className="ol-topo"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: isMobile ? 10 : 16,
+              flexWrap: isMobile ? "wrap" : "nowrap",
+              padding: isMobile ? "10px 14px" : "0 32px",
+              minHeight: 60,
+              borderBottom: "1px solid var(--border)",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+              {isMobile && <Marca tamanho={26} />}
+              <div style={{ display: "flex", flexDirection: "column", gap: 1, minWidth: 0 }}>
+                {meta.crumb && <div style={{ fontSize: 12, color: "var(--text-4)" }}>{meta.crumb}</div>}
+                <h1 style={{ margin: 0, fontSize: isMobile ? 15 : 17, fontWeight: 600, color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  {meta.titulo}
+                </h1>
+              </div>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <span data-tour="busca" style={{ display: "inline-flex" }}>
+                <GlobalSearch />
+              </span>
+              <Tracked
+                as="button"
+                type="button"
+                tag="tour_abrir_ajuda"
+                onClick={() => iniciarTour("botao_ajuda")}
+                title="Ver o tour do sistema"
+                aria-label="Ver o tour do sistema"
+                style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 34, height: 34, borderRadius: "var(--radius)", border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text-3)" }}
+                className="ol-ajuda"
+              >
+                <CircleHelp size={16} />
+              </Tracked>
+              {isMobile && (
+                <Tracked as="div" tag="nav_config_mobile" data-tour="nav-config" onClick={() => navigate("/config")} style={{ padding: 6, cursor: "pointer", color: "var(--text-2)" }}>
+                  <Settings size={19} />
+                </Tracked>
+              )}
+              {meta.modos && (
+                <div style={{ display: "flex", border: "1px solid var(--border)", borderRadius: "var(--radius)", overflow: "hidden", background: "var(--surface-3)", padding: 2, gap: 2 }}>
+                  {[
+                    { key: "sistema", label: "Sistema", path: meta.modos.sistema },
+                    { key: "cliente", label: "Visão do cliente", path: meta.modos.cliente },
+                  ].map((m) => {
+                    const active = location.pathname === m.path;
+                    return (
+                      <Tracked
+                        key={m.key}
+                        as="div"
+                        tag={`modo_${m.key}`}
+                        className="ol-modo"
+                        onClick={() => navigate(m.path)}
+                        style={{ padding: isMobile ? "4px 10px" : "5px 12px", borderRadius: 4, fontSize: 12.5, fontWeight: 500, cursor: "pointer", background: active ? "var(--surface)" : "transparent", color: active ? "var(--text)" : "var(--text-3)", boxShadow: active ? "0 1px 2px rgba(16,24,40,.08)" : "none" }}
+                      >
+                        {m.label}
+                      </Tracked>
+                    );
+                  })}
+                </div>
+              )}
+              {meta.acaoPrincipal && (
+                <Tracked
+                  as="div"
+                  tag="acao_principal_topbar"
+                  data-tour="acao-principal"
+                  data={{ path: meta.acaoPrincipal.path }}
+                  className="ol-btn-primary"
+                  role="button"
+                  onClick={() => navigate(meta.acaoPrincipal.path)}
+                  style={{ display: "flex", alignItems: "center", gap: 6, padding: isMobile ? "7px 12px" : "8px 14px", lineHeight: "18px", borderRadius: "var(--radius)", background: "var(--accent)", color: "#fff", fontSize: 13, fontWeight: 500, cursor: "pointer", whiteSpace: "nowrap", boxShadow: "0 1px 1px rgba(16, 24, 40, 0.08)" }}
+                >
+                  <Plus size={15} strokeWidth={2.2} />
+                  {meta.acaoPrincipal.rotulo}
+                </Tracked>
+              )}
             </div>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <span data-tour="busca" style={{ display: "inline-flex" }}>
-              <GlobalSearch />
-            </span>
-            <Tracked
-              as="button"
-              type="button"
-              tag="tour_abrir_ajuda"
-              onClick={() => iniciarTour("botao_ajuda")}
-              title="Ver o tour do sistema"
-              aria-label="Ver o tour do sistema"
-              style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 34, height: 34, borderRadius: "var(--radius)", border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text-3)" }}
-              className="ol-ajuda"
-            >
-              <CircleHelp size={16} />
-            </Tracked>
-            {isMobile && (
-              <Tracked as="div" tag="nav_config_mobile" data-tour="nav-config" onClick={() => navigate("/config")} style={{ padding: 6, cursor: "pointer", color: "var(--text-2)" }}>
-                <Settings size={19} />
-              </Tracked>
-            )}
-            {meta.modos && (
-              <div style={{ display: "flex", border: "1px solid var(--border)", borderRadius: "var(--radius)", overflow: "hidden", background: "var(--surface-3)", padding: 2, gap: 2 }}>
-                {[
-                  { key: "sistema", label: "Sistema", path: meta.modos.sistema },
-                  { key: "cliente", label: "Visão do cliente", path: meta.modos.cliente },
-                ].map((m) => {
-                  const active = location.pathname === m.path;
-                  return (
-                    <Tracked
-                      key={m.key}
-                      as="div"
-                      tag={`modo_${m.key}`}
-                      className="ol-modo"
-                      onClick={() => navigate(m.path)}
-                      style={{ padding: isMobile ? "4px 10px" : "5px 12px", borderRadius: 4, fontSize: 12.5, fontWeight: 500, cursor: "pointer", background: active ? "var(--surface)" : "transparent", color: active ? "var(--text)" : "var(--text-3)", boxShadow: active ? "0 1px 2px rgba(16,24,40,.08)" : "none" }}
-                    >
-                      {m.label}
-                    </Tracked>
-                  );
-                })}
-              </div>
-            )}
-            {meta.acaoPrincipal && (
-              <Tracked
-                as="div"
-                tag="acao_principal_topbar"
-                data-tour="acao-principal"
-                data={{ path: meta.acaoPrincipal.path }}
-                className="ol-btn-primary"
-                role="button"
-                onClick={() => navigate(meta.acaoPrincipal.path)}
-                style={{ display: "flex", alignItems: "center", gap: 6, padding: isMobile ? "7px 12px" : "8px 14px", lineHeight: "18px", borderRadius: "var(--radius)", background: "var(--accent)", color: "#fff", fontSize: 13, fontWeight: 500, cursor: "pointer", whiteSpace: "nowrap", boxShadow: "0 1px 1px rgba(16, 24, 40, 0.08)" }}
-              >
-                <Plus size={15} strokeWidth={2.2} />
-                {meta.acaoPrincipal.rotulo}
-              </Tracked>
-            )}
+          <div key={location.pathname} className="ol-tela">
+            <Outlet />
           </div>
-        </div>
-
-        <div style={{ flex: 1, minWidth: 0, overflow: "auto", paddingBottom: isMobile ? 62 : 0 }}>
-          <Outlet />
         </div>
 
         {isMobile && (
