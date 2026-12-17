@@ -59,7 +59,7 @@ export function routeMeta(pathname, processoNumero) {
     if (pathname === base) {
       return {
         crumb: "Operação · Processos",
-        titulo: `${processoNumero} · Abertura ME / LTDA`,
+        titulo: `Processo ${processoNumero}`,
         modos: { sistema: base, cliente: `${base}/portal` },
       };
     }

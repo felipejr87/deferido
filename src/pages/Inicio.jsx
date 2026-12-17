@@ -190,7 +190,8 @@ export default function Inicio() {
   const primeiroNome = session?.nome?.split(" ")[0] || "";
   const saudacao = new Date().getHours() < 12 ? "Bom dia" : new Date().getHours() < 18 ? "Boa tarde" : "Boa noite";
 
-  const hoje = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const dataExtenso = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const hoje = dataExtenso.charAt(0).toUpperCase() + dataExtenso.slice(1);
   const resumo =
     erro || semConexao
       ? ""
@@ -212,7 +213,7 @@ export default function Inicio() {
             {saudacao}{primeiroNome ? `, ${primeiroNome}` : ""}
           </div>
           <div style={{ fontSize: 13, color: "var(--text-3)", marginTop: 2 }}>
-            <span style={{ textTransform: "capitalize" }}>{hoje}</span>
+            <span>{hoje}</span>
             {resumo ? ` · ${resumo}` : ""}
           </div>
         </div>
@@ -241,7 +242,7 @@ export default function Inicio() {
           }
         >
           <strong style={{ fontWeight: 600, color: "var(--text)" }}>{fila[0].titulo}</strong>
-          {fila[0].subtitulo ? `, ${fila[0].subtitulo}.` : "."}
+          {fila[0].subtitulo ? ` · ${fila[0].subtitulo}.` : "."}
           {fila.length > 1 ? ` Depois disso, ${fila.length - 1 === 1 ? "resta mais 1 item" : `restam mais ${fila.length - 1} itens`} na fila.` : " É o único item na fila."}
         </Insight>
       )}

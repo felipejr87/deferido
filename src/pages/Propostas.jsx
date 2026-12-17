@@ -22,7 +22,7 @@ const gridCols = "70px minmax(180px,1.5fr) minmax(140px,1fr) 118px 122px 84px 11
 export default function Propostas() {
   const navigate = useNavigate();
   const [propostas, setPropostas] = useState([]);
-  const [real, setReal] = useState(false);
+  const [real, setReal] = useState(null);
   const { page, totalPages, setPage, pageItems } = usePagination(propostas, 4);
   const conversaOn = useFeature("captura_conversa");
   const [importando, setImportando] = useState(false);
@@ -96,7 +96,7 @@ export default function Propostas() {
         Aqui ficam os orçamentos. Crie, envie por link e acompanhe se o cliente abriu. Quando ele aceita, vira processo automaticamente.
       </Explicacao>
       <div style={{ marginBottom: 14, display: "flex", flexDirection: "column", gap: 10 }}>
-        {!real && (
+        {real === false && (
           <Badge bg="var(--warning-soft)" fg="var(--warning)">
             Dados de exemplo
           </Badge>

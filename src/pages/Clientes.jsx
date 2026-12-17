@@ -18,7 +18,7 @@ export default function Clientes() {
   const { avisar } = useToast();
   const [aba, setAba] = useState("clientes");
   const [clientes, setClientes] = useState([]);
-  const [real, setReal] = useState(false);
+  const [real, setReal] = useState(null);
   const [novo, setNovo] = useState(null);
 
   const carregar = () => {
@@ -71,7 +71,7 @@ export default function Clientes() {
             />
           )}
 
-          {!real && <Badge bg="var(--warning-soft)" fg="var(--warning)">Dados de exemplo</Badge>}
+          {real === false && <Badge bg="var(--warning-soft)" fg="var(--warning)">Dados de exemplo</Badge>}
 
           {clientes.length === 0 ? (
             <Card>

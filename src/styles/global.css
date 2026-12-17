@@ -30,15 +30,15 @@
   --warning-dot: oklch(0.72 0.14 75);
   --danger: oklch(0.53 0.17 27);
 
-  --accent-soft: color-mix(in oklch, var(--accent) 9%, var(--surface));
-  --accent-border: color-mix(in oklch, var(--accent) 28%, var(--surface));
-  --success-soft: color-mix(in oklch, var(--success) 10%, var(--surface));
-  --warning-soft: color-mix(in oklch, var(--warning) 11%, var(--surface));
-  --warning-border: color-mix(in oklch, var(--warning) 30%, var(--surface));
-  --danger-soft: color-mix(in oklch, var(--danger) 9%, var(--surface));
-  --danger-border: color-mix(in oklch, var(--danger) 28%, var(--surface));
-  --ring: color-mix(in oklch, var(--accent) 24%, transparent);
-  --vidro: color-mix(in oklch, var(--surface) 78%, transparent);
+  --accent-soft: color-mix(in oklab, var(--accent) 9%, var(--surface));
+  --accent-border: color-mix(in oklab, var(--accent) 28%, var(--surface));
+  --success-soft: color-mix(in oklab, var(--success) 10%, var(--surface));
+  --warning-soft: color-mix(in oklab, var(--warning) 11%, var(--surface));
+  --warning-border: color-mix(in oklab, var(--warning) 30%, var(--surface));
+  --danger-soft: color-mix(in oklab, var(--danger) 9%, var(--surface));
+  --danger-border: color-mix(in oklab, var(--danger) 28%, var(--surface));
+  --ring: color-mix(in oklab, var(--accent) 24%, transparent);
+  --vidro: color-mix(in oklab, var(--surface) 78%, transparent);
   --inverso: oklch(0.24 0.02 262);
 
   --radius-sm: 4px;
@@ -78,15 +78,15 @@
   --warning: oklch(0.8 0.12 75);
   --warning-dot: oklch(0.8 0.13 75);
   --danger: oklch(0.72 0.15 25);
-  --accent-soft: color-mix(in oklch, var(--accent) 18%, var(--surface));
-  --accent-border: color-mix(in oklch, var(--accent) 40%, var(--surface));
-  --success-soft: color-mix(in oklch, var(--success) 14%, var(--surface));
-  --warning-soft: color-mix(in oklch, var(--warning) 13%, var(--surface));
-  --warning-border: color-mix(in oklch, var(--warning) 34%, var(--surface));
-  --danger-soft: color-mix(in oklch, var(--danger) 14%, var(--surface));
-  --danger-border: color-mix(in oklch, var(--danger) 36%, var(--surface));
-  --ring: color-mix(in oklch, var(--accent) 40%, transparent);
-  --vidro: color-mix(in oklch, var(--surface) 72%, transparent);
+  --accent-soft: color-mix(in oklab, var(--accent) 18%, var(--surface));
+  --accent-border: color-mix(in oklab, var(--accent) 40%, var(--surface));
+  --success-soft: color-mix(in oklab, var(--success) 14%, var(--surface));
+  --warning-soft: color-mix(in oklab, var(--warning) 13%, var(--surface));
+  --warning-border: color-mix(in oklab, var(--warning) 34%, var(--surface));
+  --danger-soft: color-mix(in oklab, var(--danger) 14%, var(--surface));
+  --danger-border: color-mix(in oklab, var(--danger) 36%, var(--surface));
+  --ring: color-mix(in oklab, var(--accent) 40%, transparent);
+  --vidro: color-mix(in oklab, var(--surface) 72%, transparent);
   --inverso: oklch(0.32 0.016 262);
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px rgb(0 0 0 / 0.5);
@@ -112,15 +112,15 @@
   --warning: oklch(0.8 0.12 75);
   --warning-dot: oklch(0.8 0.13 75);
   --danger: oklch(0.72 0.15 25);
-  --accent-soft: color-mix(in oklch, var(--accent) 18%, var(--surface));
-  --accent-border: color-mix(in oklch, var(--accent) 40%, var(--surface));
-  --success-soft: color-mix(in oklch, var(--success) 14%, var(--surface));
-  --warning-soft: color-mix(in oklch, var(--warning) 13%, var(--surface));
-  --warning-border: color-mix(in oklch, var(--warning) 34%, var(--surface));
-  --danger-soft: color-mix(in oklch, var(--danger) 14%, var(--surface));
-  --danger-border: color-mix(in oklch, var(--danger) 36%, var(--surface));
-  --ring: color-mix(in oklch, var(--accent) 40%, transparent);
-  --vidro: color-mix(in oklch, var(--surface) 72%, transparent);
+  --accent-soft: color-mix(in oklab, var(--accent) 18%, var(--surface));
+  --accent-border: color-mix(in oklab, var(--accent) 40%, var(--surface));
+  --success-soft: color-mix(in oklab, var(--success) 14%, var(--surface));
+  --warning-soft: color-mix(in oklab, var(--warning) 13%, var(--surface));
+  --warning-border: color-mix(in oklab, var(--warning) 34%, var(--surface));
+  --danger-soft: color-mix(in oklab, var(--danger) 14%, var(--surface));
+  --danger-border: color-mix(in oklab, var(--danger) 36%, var(--surface));
+  --ring: color-mix(in oklab, var(--accent) 40%, transparent);
+  --vidro: color-mix(in oklab, var(--surface) 72%, transparent);
   --inverso: oklch(0.32 0.016 262);
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px rgb(0 0 0 / 0.5);
@@ -173,7 +173,7 @@ button {
   color: var(--text-4);
 }
 ::selection {
-  background: color-mix(in oklch, var(--accent) 22%, transparent);
+  background: color-mix(in oklab, var(--accent) 22%, transparent);
 }
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -431,7 +431,7 @@ p {
 .ol-insight {
   position: relative;
   background:
-    radial-gradient(120% 140% at 0% 0%, color-mix(in oklch, var(--accent) 10%, transparent), transparent 55%),
+    radial-gradient(120% 140% at 0% 0%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 55%),
     var(--surface);
   border: 1px solid var(--accent-border);
 }

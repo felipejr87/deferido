@@ -11,7 +11,7 @@ export default function Processos() {
   const navigate = useNavigate();
   const { escritorio } = useApp();
   const [processos, setProcessos] = useState([]);
-  const [real, setReal] = useState(false);
+  const [real, setReal] = useState(null);
   const { page, totalPages, setPage, pageItems } = usePagination(processos, 4);
 
   useEffect(() => {
@@ -27,7 +27,7 @@ export default function Processos() {
         Cada serviço vendido vira um processo. Aqui você acompanha documentos, protocolo e prazo até o deferimento.
       </Explicacao>
       <div style={{ marginBottom: 14 }}>
-        {!real && (
+        {real === false && (
           <Badge bg="var(--warning-soft)" fg="var(--warning)">
             Dados de exemplo
           </Badge>
